@@ -1,0 +1,318 @@
+# Implementation Plan: AI-Powered Restaurant Recommendation System
+
+This plan turns [architecture.md](architecture.md) into a build order. It meets the requirements in [ProblemStatement.md](ProblemStatement.md). Each phase ends with something you can run and check before moving on.
+
+---
+
+## Overview
+
+| Phase | Name | Outcome | Depends on | Rough size |
+|---|---|---|---|---|
+| 0 | Project setup | Repo, environment, config and credentials ready | — | 0.5 day |
+| 1 | Data ingestion | Clean `restaurants.parquet` + `lookups.json` | 0 | 1–1.5 days |
+| 2 | Candidate retrieval | Filters, relaxation and pre-scoring return ≤ 20 candidates | 1 | 1 day |
+| 3 | LLM recommendation engine | Prompt → Claude → validated, ranked recommendations | 2 | 1.5 days |
+| 4 | User interface | Streamlit form and recommendation cards | 3 | 1 day |
+| 5 | Evaluation and tuning | Scenario evals, effort level and prompt chosen | 4 | 1 day |
+| 6 | Polish and hand-off | README, caching, logging, demo | 5 | 0.5–1 day |
+
+Total: about 6.5–7.5 working days for one person. The sizes are planning estimates, not measurements.
+
+```mermaid
+flowchart LR
+    P0[0. Setup] --> P1[1. Data]
+    P1 --> P2[2. Retrieval]
+    P2 --> P3[3. LLM engine]
+    P3 --> P4[4. UI]
+    P4 --> P5[5. Evaluation]
+    P5 --> P6[6. Polish]
+```
+
+### Requirement Traceability
+
+| Problem statement requirement | Built in phase |
+|---|---|
+| Load and preprocess the Zomato dataset from Hugging Face | 1 |
+| Extract name, location, cuisine, cost, rating | 1 |
+| Collect location, budget, cuisine, minimum rating, extra preferences | 2 (model), 4 (UI) |
+| Filter and prepare relevant restaurant data | 2 |
+| Pass structured results into an LLM prompt; design the prompt | 3 |
+| LLM ranks restaurants, explains each, optionally summarises | 3 |
+| Display name, cuisine, rating, estimated cost, AI explanation | 4 |
+
+---
+
+## Phase 0: Project Setup
+
+**Goal:** an empty but runnable project with tooling, config and LLM access confirmed.
+
+**Tasks**
+
+- [ ] Create the folder layout from architecture §7 (`src/restaurant_recs/`, `tests/`, `evals/`, `prompts/`, `data/raw/`, `data/processed/`).
+- [ ] Create `pyproject.toml` with the dependencies: `datasets`, `pandas`, `pyarrow`, `pydantic>=2`, `pydantic-settings`, `anthropic`, `streamlit`, `pyyaml`; dev: `pytest`, `ruff`.
+- [ ] Create a virtual environment and run `pip install -e ".[dev]"`.
+- [ ] Add `.gitignore` entries: `.env`, `data/raw/`, `data/processed/*.parquet`, `.venv/`, `__pycache__/`.
+- [ ] Write `config.py` with a `Settings` class (pydantic-settings):
+  - `llm_model = "claude-opus-5-5"`, `llm_effort = "medium"`
+  - `budget_low_max = 500`, `budget_medium_max = 1200`
+  - `min_candidates = 8`, `top_k_candidates = 20`, `default_top_n = 5`
+  - `data_dir`, `prompt_version = "system_v1"`
+- [ ] Write `.env.example` with the non-secret settings above (no keys).
+- [ ] Set up credentials: `ant auth login` (or set `ANTHROPIC_API_KEY`).
+- [ ] Smoke test: a 5-line script that sends "Say hello" to `claude-opus-5-5` and prints the reply.
+- [ ] Initialise git and make the first commit.
+
+**Exit criteria**
+
+- `pytest` runs (zero tests is fine) and `ruff check` passes.
+- The smoke-test script gets a reply from Claude.
+
+---
+
+## Phase 1: Data Ingestion
+
+**Goal:** a cleaned, deduplicated restaurant table on disk that loads in under a second. *(Architecture §2, §5.1, §5.2)*
+
+**Tasks**
+
+1. **Explore first** (notebook or scratch script, not committed as product code):
+   - [ ] Load with `datasets.load_dataset("ManikaSaini/zomato-restaurant-recommendation", split="train")`.
+   - [ ] Confirm the 17 columns and about 51.7k rows.
+   - [ ] List the distinct values of `listed_in(city)` and `location` to confirm the data is Bangalore-only.
+   - [ ] Count the distinct `rate` values (expect "NEW", "-", "x.x/5" and "x.x /5").
+   - [ ] Print the distribution of `approx_cost(for two people)`: min, max, 40th and 80th percentiles.
+   - [ ] Count duplicates on `(name, address)`.
+2. **Cleaning functions** in `ingestion/cleaning.py`, each a small pure function:
+   - [ ] `parse_rating(str) -> float | None`
+   - [ ] `parse_cost(str) -> int | None`
+   - [ ] `split_list(str) -> list[str]` (comma split, strip, title-case, drop empties)
+   - [ ] `parse_yes_no(str) -> bool`
+   - [ ] `parse_reviews(str, max_reviews=3, max_chars=300) -> list[str]`: use `ast.literal_eval` inside try/except, strip "RATED" prefixes, and return `[]` on failure
+   - [ ] `budget_tier(cost, low_max, medium_max) -> "low" | "medium" | "high" | None`
+   - [ ] `make_restaurant_id(name, address) -> str` (first 10 hex chars of SHA-1)
+3. **Pipeline** in `ingestion/build.py`:
+   - [ ] Select and rename columns to the `Restaurant` schema (architecture §5.1); drop `url`, `phone`, `menu_item`.
+   - [ ] Apply the cleaning functions.
+   - [ ] Deduplicate: group by lower-cased `(name, address)`, keep the row with the most votes, and merge `listing_types`.
+   - [ ] Validate each row against the `Restaurant` Pydantic model. Log and count rows that fail; don't crash.
+   - [ ] Write `data/processed/restaurants.parquet`.
+   - [ ] Write `data/processed/lookups.json`: sorted locations, sorted cuisines (each with a restaurant count), and the budget cut-offs used.
+   - [ ] Print a summary: rows in, rows after dedup, rows dropped, null-rating count, tier counts.
+4. **Set the budget cut-offs:** compare the 40th and 80th percentiles from step 1 with the defaults (500 / 1,200). Update `config.py` if they differ a lot.
+5. **Models** in `models.py`: the `Restaurant` class.
+6. **Repository** in `repository.py`: `load_restaurants()` (reads the Parquet once), `get_locations()`, `get_cuisines()`.
+
+**Tests** (`tests/test_cleaning.py`, with `fixtures/sample_rows.csv` holding about 20 hand-picked raw rows):
+
+- `parse_rating`: `"4.1/5"` → 4.1, `"4.1 /5"` → 4.1, `"NEW"` → None, `"-"` → None, `None` → None.
+- `parse_cost`: `"1,200"` → 1200, `"300"` → 300, `""` → None.
+- `parse_reviews`: valid string → ≤ 3 items of ≤ 300 chars; malformed string → `[]`.
+- Dedup: two fixture rows with the same name and address become one, with both listing types.
+- `budget_tier` at each boundary value.
+
+**Exit criteria**
+
+- `python -m restaurant_recs.ingestion.build` runs end to end and writes both files.
+- The Parquet file is a few tens of MB at most and loads in < 1 s.
+- The summary numbers look sensible (expect roughly 10–15k unique restaurants).
+- All cleaning tests pass.
+
+**Risks**
+
+| Risk | Mitigation |
+|---|---|
+| The 574 MB download is slow or fails | Cache under `data/raw/`; the build only needs to run once |
+| `reviews_list` strings won't parse | Fall back to `[]`; reviews are optional context |
+| Many rows have no rating | Keep them in storage; the retrieval filter excludes them |
+
+---
+
+## Phase 2: Candidate Retrieval
+
+**Goal:** given `UserPreferences`, return up to 20 ranked candidates and a list of any relaxations applied. *(Architecture §5.3, §5.4)*
+
+**Tasks**
+
+- [ ] Add `UserPreferences` to `models.py` (architecture §5.3). Add a validator that rejects a location not in `lookups.json`.
+- [ ] `extras.py`: `parse_extras(text) -> set[Signal]` using the keyword table in architecture §5.3, plus `match_ratio(restaurant, signals) -> float`.
+- [ ] `retrieval.py`:
+  - [ ] `apply_hard_filters(df, prefs) -> DataFrame` (location, any-of cuisine, min rating, budget tier).
+  - [ ] `retrieve(prefs) -> RetrievalResult(candidates, relaxations, total_matched)`:
+    - Run the hard filters.
+    - If fewer than `min_candidates` pass, relax one constraint at a time in this order: widen budget → lower rating by 0.5 (floor 3.0) → widen to `area` → drop cuisine. Record each relaxation as a readable string.
+    - If still empty, return an empty result.
+  - [ ] `pre_score(df, signals)`: 0.55 × normalised rating + 0.25 × normalised log(votes) + 0.20 × extras match.
+  - [ ] Sort by score and keep the top `top_k_candidates`.
+- [ ] A small CLI for manual checks: `python -m restaurant_recs.retrieval --location Indiranagar --cuisine Italian --budget medium --min-rating 4`.
+
+**Tests** (`tests/test_retrieval.py`, on a small in-memory DataFrame):
+
+- Each hard filter on its own removes the right rows.
+- Cuisine matching is any-of and case-insensitive.
+- Relaxation happens in the documented order and stops once enough candidates pass.
+- Impossible filters return an empty result with every relaxation recorded.
+- A restaurant matching "quick service" ranks above an otherwise identical one that doesn't.
+- No more than `top_k_candidates` are returned.
+
+**Exit criteria**
+
+- All retrieval tests pass.
+- Manual checks of 5 real preference combinations give believable candidates.
+- Retrieval takes < 50 ms per request.
+
+---
+
+## Phase 3: LLM Recommendation Engine
+
+**Goal:** turn candidates into ranked, explained recommendations that never show invented facts and still work when the LLM is down. *(Architecture §5.5–§5.8)*
+
+**Tasks**
+
+1. **Prompt**
+   - [ ] Write `prompts/system_v1.txt` (architecture §5.5).
+   - [ ] `prompting.py`: `build_user_message(prefs, candidates, relaxations) -> str`. It wraps the sections in `<preferences>`, `<relaxations>` and `<candidates>` tags, serialises candidates as compact JSON with an `id` key, and shows the budget with its INR range.
+2. **Output and result schemas** in `models.py`:
+   - [ ] `RankedPick`, `LLMRecommendation` (architecture §5.6).
+   - [ ] `Recommendation`, `RecommendationResult` (architecture §5.7).
+3. **LLM client** in `llm.py`:
+   - [ ] `rank(system, user_message, top_n) -> LLMRecommendation`, using `client.messages.parse(..., output_format=LLMRecommendation)` with `output_config={"effort": settings.llm_effort}`.
+   - [ ] Turn on the server-side refusal fallback: `fallbacks: "default"` with beta `server-side-fallback-2026-07-01`. Confirm the exact SDK call against the Anthropic docs when you write it.
+   - [ ] Check `stop_reason == "refusal"` before reading the output.
+   - [ ] Catch `RateLimitError`, then `APIStatusError`, then `APIConnectionError`, and raise one internal `LLMUnavailable` error for all of them.
+   - [ ] Return the token usage and latency for logging.
+4. **Orchestration** in `recommender.py`:
+   - [ ] `recommend(prefs) -> RecommendationResult`: retrieve → if empty, return early → build prompt → `rank` → validate → join.
+   - [ ] Validation: drop IDs not in the candidate set (log them), remove duplicates, re-number ranks, and top up from the pre-scored list with `source="fallback"`.
+   - [ ] Join name, cuisines, rating, votes and cost from the `Restaurant` record.
+   - [ ] Deterministic fallback when `LLMUnavailable` is raised: top `top_n` by pre-score with templated explanations (architecture §5.8).
+5. **Manual run:** a script that calls `recommend()` for 3 preference sets and prints the results.
+
+**Tests** (`tests/test_prompting.py`, `tests/test_recommender.py`; LLM mocked, no network):
+
+- The prompt contains every candidate ID, the extras text verbatim, and the relaxation list.
+- A mocked response containing an unknown ID → that ID is dropped and the list is topped up.
+- A mocked response with a duplicate ID → it is removed.
+- A mocked `APIConnectionError` → the fallback result has `source="fallback"` and templated text.
+- No candidates → the LLM is never called.
+
+**Exit criteria**
+
+- A real end-to-end call returns `top_n` valid picks, each with an explanation and a summary.
+- With the network turned off, `recommend()` still returns results through the fallback.
+- All tests pass.
+
+**Risks**
+
+| Risk | Mitigation |
+|---|---|
+| Explanations are generic | Prompt requires citing concrete data; tuned in Phase 5 |
+| Latency feels slow | Spinner in the UI; try `effort="low"` in Phase 5 |
+| Model invents facts in explanations | Facts are shown from the dataset; eval checks in Phase 5 |
+
+---
+
+## Phase 4: User Interface
+
+**Goal:** a Streamlit app where a user enters preferences and sees recommendation cards. *(Architecture §5.3, §5.9)*
+
+**Tasks**
+
+- [ ] `ui/app.py`:
+  - [ ] Load the restaurants and lookups once with `st.cache_data` / `st.cache_resource`.
+  - [ ] Sidebar form:
+    - Location: `selectbox` with search.
+    - Budget: `radio`, labelled with INR ranges.
+    - Cuisine: `multiselect`.
+    - Minimum rating: `slider` (0–5, step 0.5).
+    - Additional preferences: `text_input`.
+    - Number of results: 3–10.
+  - [ ] On submit: build `UserPreferences` and call `recommend()` inside `st.spinner("Finding restaurants…")`.
+  - [ ] Results area:
+    - AI summary at the top.
+    - Relaxation notice (`st.info`) if any constraints were relaxed.
+    - One card per recommendation (architecture §5.9): rank, name, rating and votes, cuisines, ₹ cost for two, restaurant type and services, "Why we picked it" explanation, caveat line.
+    - "Also worth considering" label on cards filled from the pre-scored list.
+    - "AI explanations unavailable" notice when the deterministic fallback was used.
+    - "How we picked these" expander: candidate count, filters, relaxations, model.
+  - [ ] Empty state: a clear message plus a suggestion to loosen the filters.
+  - [ ] Validation errors (e.g., no location chosen) shown inline, not as a stack trace.
+
+**Tests**
+
+- Manual checklist: run 5 preference sets, including one that triggers relaxation and one with no results.
+- Optional: `streamlit.testing.v1.AppTest` smoke test that the app loads and the form renders.
+
+**Exit criteria**
+
+- `streamlit run src/restaurant_recs/ui/app.py` works from a clean checkout after the ingestion step.
+- Every card shows the five required fields: name, cuisine, rating, estimated cost and AI explanation.
+- The relaxation notice, fallback notice and empty state all display correctly.
+
+---
+
+## Phase 5: Evaluation and Tuning
+
+**Goal:** measure recommendation quality, then choose the prompt and effort level from evidence. *(Architecture §8)*
+
+**Tasks**
+
+- [ ] Write `evals/scenarios.yaml` with 15–25 scenarios that cover:
+  - Several locations, all three budget tiers, popular and rare cuisines.
+  - Extras that map to columns ("quick service", "buffet", "delivery").
+  - Extras with no column ("family-friendly", "romantic", "good for groups").
+  - Strict filters that force relaxation.
+- [ ] Write automated checks for each scenario (`evals/run_eval.py`):
+  - Every pick is in the candidate set.
+  - Picks respect the budget and minimum rating, unless a relaxation was recorded.
+  - The number of picks equals `top_n`.
+  - The explanation is 2–3 sentences and mentions at least one concrete figure (rating, cost or dish).
+  - Mapped extras: at least half the picks satisfy them, or the caveats explain why not.
+  - Unmapped extras with no evidence: a caveat says so.
+  - Relaxation scenarios: the relaxation is mentioned.
+- [ ] Record pass rate, average latency and average cost per run in `evals/results/<date>-<prompt>-<effort>.json`.
+- [ ] Run the evals at `effort=medium` and `effort=low`. Choose the default: the cheaper or faster setting, unless it loses noticeable quality.
+- [ ] Read 5–10 outputs by eye for tone and usefulness. Revise the prompt as `system_v2.txt` if needed and re-run.
+- [ ] Update `config.py` and `.env.example` with the chosen settings.
+
+**Exit criteria**
+
+- The eval runner produces a pass-rate report.
+- The default prompt version and effort level are chosen and recorded, with the eval results to back them.
+- No eval run shows a recommendation outside the candidate set.
+
+---
+
+## Phase 6: Polish and Hand-off
+
+**Goal:** someone else can run, understand and demo the project.
+
+**Tasks**
+
+- [ ] Cache identical requests: hash of normalised `UserPreferences`, about 10 minutes, in memory.
+- [ ] Structured logging per request: preferences, candidate count, relaxations, prompt version, model, effort, latency, token usage, dropped IDs, fallback used.
+- [ ] README:
+  - What the project does and a screenshot.
+  - Setup: install, `ant auth login` or `ANTHROPIC_API_KEY`, ingestion, run.
+  - Config options.
+  - Known limits: Bangalore-only data, ratings as of the dataset snapshot.
+  - How to run tests and evals.
+- [ ] Run `ruff` and `pytest` and check that both pass.
+- [ ] Record a short demo (or a set of screenshots) covering a normal query, a relaxed query and the fallback.
+- [ ] Note future extensions (architecture §12) as GitHub issues or a TODO list.
+
+**Exit criteria**
+
+- A new user can go from clone to a working app by following only the README.
+- All tests pass; the latest eval report is committed.
+
+---
+
+## Definition of Done (whole project)
+
+- [ ] The dataset is loaded from Hugging Face, cleaned, deduplicated and stored.
+- [ ] The user can enter location, budget, cuisine, minimum rating and extra preferences.
+- [ ] Code filters the data, and the LLM ranks and explains it using a designed, versioned prompt.
+- [ ] Results show name, cuisine, rating, estimated cost and an AI explanation, plus a summary.
+- [ ] Invented restaurants can't reach the user; facts shown always come from the dataset.
+- [ ] The app still works (with templated explanations) when the LLM is unavailable.
+- [ ] Unit tests and the scenario eval pass; the README explains setup and limits.

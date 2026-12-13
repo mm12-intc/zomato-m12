@@ -1,0 +1,24 @@
+# Secrets and local settings
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Data: raw downloads and the generated table are rebuilt by the ingestion step
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*.parquet
+data/processed/*.tmp
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
