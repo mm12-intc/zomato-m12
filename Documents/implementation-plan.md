@@ -133,17 +133,17 @@ flowchart LR
 
 **Tasks**
 
-- [ ] Add `UserPreferences` to `models.py` (architecture §5.3). Add a validator that rejects a location not in `lookups.json`.
-- [ ] `extras.py`: `parse_extras(text) -> set[Signal]` using the keyword table in architecture §5.3, plus `match_ratio(restaurant, signals) -> float`.
-- [ ] `retrieval.py`:
-  - [ ] `apply_hard_filters(df, prefs) -> DataFrame` (location, any-of cuisine, min rating, budget tier).
-  - [ ] `retrieve(prefs) -> RetrievalResult(candidates, relaxations, total_matched)`:
+- [x] Add `UserPreferences` to `models.py` (architecture §5.3). Rejecting a location not in the data is done by `Retriever.normalise`, which has the data loaded.
+- [x] `extras.py`: `parse_extras(text) -> set[Signal]` using the keyword table in architecture §5.3, plus `match_ratio(restaurant, signals) -> float`.
+- [x] `retrieval.py`:
+  - [x] `apply_hard_filters(df, prefs) -> DataFrame` (location, any-of cuisine, min rating, budget tier).
+  - [x] `retrieve(prefs) -> RetrievalResult(candidates, relaxations, total_matched)`:
     - Run the hard filters.
     - If fewer than `min_candidates` pass, relax one constraint at a time in this order: widen budget → lower rating by 0.5 (floor 3.0) → widen to `area` → drop cuisine. Record each relaxation as a readable string.
     - If still empty, return an empty result.
-  - [ ] `pre_score(df, signals)`: 0.55 × normalised rating + 0.25 × normalised log(votes) + 0.20 × extras match.
-  - [ ] Sort by score and keep the top `top_k_candidates`.
-- [ ] A small CLI for manual checks: `python -m restaurant_recs.retrieval --location Indiranagar --cuisine Italian --budget medium --min-rating 4`.
+  - [x] `pre_score(df, signals)`: 0.55 × normalised rating + 0.25 × normalised log(votes) + 0.20 × extras match.
+  - [x] Sort by score and keep the top `top_k_candidates`.
+- [x] A small CLI for manual checks: `python -m restaurant_recs.retrieval --location Indiranagar --cuisine Italian --budget medium --min-rating 4`.
 
 **Tests** (`tests/test_retrieval.py`, on a small in-memory DataFrame):
 

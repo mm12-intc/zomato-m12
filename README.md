@@ -4,7 +4,7 @@ An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to
 
 Design documents are in [Documents/](Documents/): the [problem statement](Documents/ProblemStatement.md), [architecture](Documents/architecture.md), [implementation plan](Documents/implementation-plan.md) and [edge cases](Documents/edge-case.md).
 
-> **Status:** Phase 0 (setup) and Phase 1 (data ingestion) are done. Retrieval, the recommender and the UI come in later phases.
+> **Status:** Phase 0 (setup), Phase 1 (data ingestion) and Phase 2 (candidate retrieval) are done. The recommender and the UI come in later phases.
 
 ## Setup
 
@@ -86,6 +86,14 @@ What the build does:
 
 The dataset version is pinned in `config.py` (`dataset_revision`), so rebuilding always gives the same result.
 
+### 7. Try candidate retrieval
+
+```powershell
+python -m restaurant_recs.retrieval --location Indiranagar --cuisine Italian --budget medium --min-rating 4
+```
+
+This prints the up-to-20 restaurants that would be passed to the LLM, the filters that were loosened if too few matched, and how long it took. Repeat `--cuisine` for several cuisines, and add `--extras "quick service, home delivery"` to see how extras change the order.
+
 ## Corporate networks
 
 - **Proxy:** `pip`, Hugging Face downloads and the Groq SDK all use the `HTTPS_PROXY` / `https_proxy` environment variable. Set it if your network needs a proxy.
@@ -102,6 +110,8 @@ If the project lives in a OneDrive folder, sync can lock large generated files. 
 ├── src/restaurant_recs/  application package
 │   ├── config.py         settings (env vars and .env)
 │   ├── ingestion/        dataset build (Phase 1)
+│   ├── extras.py         free-text extras → signals (Phase 2)
+│   ├── retrieval.py      filters, relaxation, pre-scoring (Phase 2)
 │   └── ui/               Streamlit app (Phase 4)
 ├── scripts/              one-off scripts (smoke test)
 ├── tests/                pytest tests

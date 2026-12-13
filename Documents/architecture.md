@@ -179,7 +179,7 @@ The first proposal (≤ 500 / ≤ 1,200) would have put 72% of restaurants in "l
 
 ```python
 class UserPreferences(BaseModel):
-    location: str                           # must be in lookups.locations
+    location: str                           # checked against the data by the retriever
     budget: Literal["low", "medium", "high"] | None = None
     cuisines: list[str] = []                # any-of match; empty = no constraint
     min_rating: float = Field(0.0, ge=0, le=5)
@@ -219,18 +219,20 @@ This is the "filter and prepare" half of the integration layer. It runs in pure 
 ```
 location == prefs.location
 AND (no cuisines selected OR any(c in restaurant.cuisines for c in prefs.cuisines))
-AND (rating is not None AND rating >= prefs.min_rating)
+AND (min_rating == 0 OR (rating is not None AND rating >= prefs.min_rating))
 AND (no budget selected OR budget_tier == prefs.budget)
 ```
 
+Location and cuisine names are matched case-insensitively; whole list items only, so "Indian" doesn't match "North Indian". Before filtering, the retriever fixes their spelling to match the data and rejects a location or cuisine it doesn't know, suggesting a close location name when there is one. Unrated ("NEW") restaurants pass only when the user set no minimum rating, and are then ranked after every rated one.
+
 **Step 2: relaxation when too few results.** If fewer than `MIN_CANDIDATES` (default 8) pass, relax one constraint at a time, in this order, until enough pass:
 
-1. Widen the budget by one tier (e.g., medium → low + medium + high neighbours).
-2. Lower the minimum rating by 0.5 (never below 3.0).
-3. Expand location to the whole `area` (`listed_in(city)`).
-4. Drop the cuisine constraint and keep the cuisine as a soft preference.
+1. Widen the budget by one tier: low → low + medium, high → medium + high, medium → all three. Skipped when no budget was chosen.
+2. Lower the minimum rating by 0.5, never below 3.0 (so 3.3 → 3.0). Skipped when the minimum is already 3.0 or lower.
+3. Widen the location to its Zomato zone (`listed_in(city)`). A location's zone is the zone with the same name if there is one, otherwise the zone its restaurants are listed under most. Skipped when that zone lists no restaurants from other locations.
+4. Drop the cuisine filter. The cuisine then counts as one more soft term in the extras match, so places serving it still rank higher.
 
-Record every relaxation, e.g. `["budget widened to include high"]`. These go into the prompt, so the LLM can mention them, and into the UI as a notice ("We couldn't find enough matches, so we also included…"). If nothing is left after all relaxations, return an empty result with a clear message and **don't call the LLM**.
+Steps are cumulative, and each step that runs is recorded even if it finds nothing new, e.g. `["Widened budget from medium to low or medium or high"]`. These go into the prompt, so the LLM can mention them, and into the UI as a notice ("We couldn't find enough matches, so we also included…"). If nothing is left after all relaxations, return an empty result with a clear message and **don't call the LLM**.
 
 **Step 3: pre-score and cut to top K.** The LLM should see the best ~20 candidates, not hundreds. Score each survivor:
 
@@ -239,6 +241,8 @@ pre_score = 0.55 * norm(rating)
           + 0.25 * norm(log1p(votes))          # rewards ratings backed by many votes
           + 0.20 * extras_match_ratio          # share of mapped extras satisfied
 ```
+
+Each term is scaled 0–1 within the survivors; if every survivor has the same value, the term is 1.0 for all of them. Unrated restaurants get 0 for the rating term. Sort by rated first, then `pre_score`, then votes, then name, so results are repeatable, and keep at most 2 branches of one restaurant name.
 
 Keep the top `K = 20` by `pre_score`. Twenty is enough for real choice and keeps the prompt to about 4–6k tokens.
 
