@@ -4,12 +4,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-Effort = Literal["low", "medium", "high", "xhigh", "max"]
+# Reasoning effort values accepted by Groq's gpt-oss and qwen reasoning models.
+ReasoningEffort = Literal["low", "medium", "high"]
 
 
 class Settings(BaseSettings):
@@ -21,30 +22,48 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # LLM
-    llm_model: str = "claude-opus-5-5"
-    llm_effort: Effort = "medium"
+    # LLM (Groq). The key is read from the GROQ_API_KEY environment variable or .env.
+    # SecretStr keeps it out of logs and error messages.
+    groq_api_key: SecretStr | None = None
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_reasoning_effort: ReasoningEffort = "medium"
     llm_timeout_seconds: float = Field(60.0, gt=0)
 
     # Budget tiers: cost for two, in INR
-    budget_low_max: int = Field(500, gt=0)
-    budget_medium_max: int = Field(1200, gt=0)
+    budget_low_max: int = Field(300, gt=0)
+    budget_medium_max: int = Field(600, gt=0)
 
     # Retrieval
     min_candidates: int = Field(8, ge=1)
     top_k_candidates: int = Field(20, ge=1)
     default_top_n: int = Field(5, ge=1, le=10)
 
+    # Source dataset. The revision is pinned so an upstream change can't silently alter
+    # the data; update it on purpose after checking the new version.
+    dataset_name: str = "ManikaSaini/zomato-restaurant-recommendation"
+    dataset_revision: str | None = "5738e9eda2fad49ad51c6e0ed26e761d9b947133"
+    # Hugging Face download cache. None = the library default (~/.cache/huggingface),
+    # which is outside OneDrive and avoids Windows long-path problems.
+    hf_cache_dir: Path | None = None
+
     # Paths and prompt
     data_dir: Path = PROJECT_ROOT / "data"
     prompts_dir: Path = PROJECT_ROOT / "prompts"
     prompt_version: str = "system_v1"
 
-    @field_validator("data_dir", "prompts_dir")
+    @field_validator("groq_api_key", mode="before")
     @classmethod
-    def _resolve_from_project_root(cls, value: Path) -> Path:
+    def _blank_key_is_missing(cls, value: object) -> object:
+        # `GROQ_API_KEY=` copied from .env.example means "not set", not an empty key.
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("data_dir", "prompts_dir", "hf_cache_dir")
+    @classmethod
+    def _resolve_from_project_root(cls, value: Path | None) -> Path | None:
         # Relative paths in .env are relative to the project, not the shell's current folder.
-        return value if value.is_absolute() else (PROJECT_ROOT / value).resolve()
+        if value is None or value.is_absolute():
+            return value
+        return (PROJECT_ROOT / value).resolve()
 
     @model_validator(mode="after")
     def _check_consistency(self) -> "Settings":
@@ -72,6 +91,14 @@ class Settings(BaseSettings):
     @property
     def processed_dir(self) -> Path:
         return self.data_dir / "processed"
+
+    @property
+    def restaurants_path(self) -> Path:
+        return self.processed_dir / "restaurants.parquet"
+
+    @property
+    def lookups_path(self) -> Path:
+        return self.processed_dir / "lookups.json"
 
     @property
     def system_prompt_path(self) -> Path:

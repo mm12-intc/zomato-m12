@@ -1,0 +1,21 @@
+url,address,name,online_order,book_table,rate,votes,phone,location,rest_type,dish_liked,cuisines,approx_cost(for two people),reviews_list,menu_item,listed_in(type),listed_in(city)
+https://www.zomato.com/bangalore/x,"12, Main Road, Banashankari",Spice Garden,Yes,No,4.1/5,100,080 1234567,Banashankari,Casual Dining,"Biryani, Paneer Tikka","North Indian, Chinese",500,"[('Rated 4.0', 'RATED\n  Great food and friendly staff. Perfect for a family dinner.'), ('Rated 3.0', 'RATED\n  Service was slow on a weekend.'), ('Rated 5.0', 'RATED\n  Loved the biryani!'), ('Rated 4.0', 'RATED\n  Fourth review should be cut off.')]",[],Delivery,Banashankari
+https://www.zomato.com/bangalore/x,"12, Main Road, Banashankari",Spice Garden,Yes,No,4.2 /5,120,080 1234567,Banashankari,Casual Dining,"Biryani, Paneer Tikka, Dal Makhani, Naan, Raita, Kulfi","North Indian, Chinese",500,"[('Rated 4.0', 'RATED\n  Great food and friendly staff. Perfect for a family dinner.'), ('Rated 3.0', 'RATED\n  Service was slow on a weekend.'), ('Rated 5.0', 'RATED\n  Loved the biryani!'), ('Rated 4.0', 'RATED\n  Fourth review should be cut off.')]",[],Dine-out,Banashankari
+https://www.zomato.com/bangalore/x,"12, MAIN ROAD,  Banashankari.",spice garden ,Yes,No,4.0/5,120,080 1234567,Banashankari,Casual Dining,,"North Indian, Chinese",500,[],[],Buffet,Jayanagar
+https://www.zomato.com/bangalore/x,"7, 4th Block, Jayanagar",Spice Garden,,,3.9/5,40,080 1234567,Jayanagar,,,North Indian,450,[],[],Delivery,Jayanagar
+https://www.zomato.com/bangalore/x,"12, Main Road, Banashankari",Roll Corner,,,3.5/5,15,080 1234567,Banashankari,Quick Bites,,"Rolls, Fast Food",200,[],[],Delivery,Banashankari
+https://www.zomato.com/bangalore/x,Unknown,Nowhere Cafe,,,4.0/5,5,080 1234567,,,,Cafe,300,[],[],Cafes,Indiranagar
+https://www.zomato.com/bangalore/x,"1, 100 Feet Road, Indiranagar",Dragon Bowl,,Yes,NEW,0,080 1234567,Indiranagar,"Casual Dining, Bar",,"Chinese, , Thai, chinese","1,200",[],[],Dine-out,Indiranagar
+https://www.zomato.com/bangalore/x,"2, Old Airport Road",Mystery Mess,,,-,3,080 1234567,Old Airport Road,Mess,,South Indian,,[],[],Delivery,Old Airport Road
+https://www.zomato.com/bangalore/x,"9, Church Street",CafÃ© Coffee Spot,,,4.3/5,250,080 1234567,Church Street,Cafe,,"Cafe, Desserts",600,[],[],Cafes,MG Road
+https://www.zomato.com/bangalore/x,"3, Koramangala 5th Block",Broken Reviews Diner,,,3.8/5,60,080 1234567,Koramangala 5th Block,,,North Indian,400,"[('Rated 4.0', 'RATED\n  this string never ends",[],Delivery,Koramangala 5th Block
+https://www.zomato.com/bangalore/x,"4, Jayanagar 9th Block",Dosa Point,yes,,4.0/5,80,080 1234567,Jayanagar,Quick Bites,,South Indian,150,[],[],Delivery,Jayanagar
+https://www.zomato.com/bangalore/x,,Chai Stop,,,3.6/5,10,080 1234567,BTM,,,Tea,100,[],[],Delivery,BTM
+https://www.zomato.com/bangalore/x,,Chai Stop,,,3.7/5,12,080 1234567,BTM,,,"Tea, Beverages",100,[],[],Dine-out,BTM
+https://www.zomato.com/bangalore/x,"5, Frazer Town",Kabul Kitchen,,,4.4/5,300,080 1234567,Frazer Town,,,"Afghani, Afghan, Kebab",700,[],[],Dine-out,Frazer Town
+https://www.zomato.com/bangalore/x,"6, Malleshwaram",Quiet Corner,,,3.9/5,,080 1234567,Malleshwaram,,,South Indian,250,[],[],Dine-out,Malleshwaram
+https://www.zomato.com/bangalore/x,"8, Brigade Road",McDonald's BBQ Shack,,,4.1,900,080 1234567,Brigade Road,Quick Bites,,"BBQ, Burger",Rs. 300,[],[],Delivery,Brigade Road
+https://www.zomato.com/bangalore/x,"10, HSR",Too Good To Be True,,,6.2/5,20,080 1234567,HSR,,,Pizza,601,[],[],Delivery,HSR
+https://www.zomato.com/bangalore/x,"11, HSR",Boundary Bistro,,,3.4/5,30,080 1234567,HSR,,,Continental,301,[],[],Dine-out,HSR
+https://www.zomato.com/bangalore/x,"13, HSR",,,,4.0/5,5,080 1234567,HSR,,,Pizza,300,[],[],Delivery,HSR
+https://www.zomato.com/bangalore/x,"14, Whitefield",Free Lunch,,,3.0/5,7,080 1234567,Whitefield,,,North Indian,0,[],[],Delivery,Whitefield

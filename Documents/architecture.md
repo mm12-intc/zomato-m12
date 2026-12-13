@@ -65,7 +65,7 @@ flowchart LR
         SVC --> RET[Candidate retrieval<br/>filter + pre-score]
         PQ --> RET
         RET -->|top ~20 candidates| PB[Prompt builder]
-        PB --> LLM[LLM client<br/>Claude API]
+        PB --> LLM[LLM client<br/>Groq API]
         LLM -->|ranked IDs +<br/>explanations| VAL[Response validator<br/>& joiner]
         RET -->|candidate records| VAL
         VAL -->|Recommendations| UI
@@ -79,7 +79,7 @@ flowchart LR
 | Input | UI form + `UserPreferences` model | Collect and validate preferences |
 | Integration | Candidate retriever | Hard filters, relaxation, pre-scoring, top-K selection |
 | Integration | Prompt builder | Turn preferences + candidates into a compact, structured prompt |
-| Engine | LLM client | Call the model, get structured output, handle errors and refusals |
+| Engine | LLM client | Call the model, get structured output, handle errors |
 | Engine | Response validator | Reject unknown IDs, join LLM output back to dataset facts |
 | Output | Results view | Render recommendation cards and summary |
 
@@ -94,7 +94,7 @@ flowchart LR
 | Data processing | `pandas` + `pyarrow` | Simple, fast in-memory filtering for ~12k unique restaurants |
 | Storage | Parquet file | Typed columns, fast load, no database needed at this size |
 | Validation | `pydantic` v2 | One schema shared by the UI, the service and the LLM output |
-| LLM | Anthropic Claude API via the `anthropic` SDK, model `claude-opus-5-5` | Strong reasoning for ranking; structured outputs guarantee parseable JSON |
+| LLM | Groq API via the `groq` SDK, model `openai/gpt-oss-120b` | Fast inference; reasoning model for ranking; strict JSON-schema output guarantees parseable JSON |
 | UI | `streamlit` | Form + results page in pure Python; fastest route to a demo |
 | Config | `pydantic-settings` + `.env` | Model, thresholds and K values in one place |
 | Tests | `pytest` | Unit tests for cleaning, filtering, prompt and validation |
@@ -127,8 +127,10 @@ flowchart LR
 |---|---|
 | `rating` | `"4.1/5"` → `4.1`; `"4.1 /5"` → `4.1`; `"NEW"`, `"-"`, null → `None` |
 | `cost_for_two` | Strip commas → `int`; unparseable → `None` |
-| `cuisines` | Split on `,`, strip, title-case → `list[str]` (e.g., `["North Indian", "Chinese"]`) |
-| `location` | Strip and title-case; keep `listed_in(city)` as `area` |
+| Text (all fields) | Repair mis-encoded text (names like "CafÃƒÂƒ…Â©" → "Café"), collapse whitespace |
+| `cuisines` | Split on `,`, strip, drop empties and case-insensitive duplicates → `list[str]`. Original spelling kept for display (no title-casing: it breaks "BBQ", "McDonald's"); matching uses case-folded keys |
+| `location` | Strip; rows with no location are dropped |
+| `areas` | Every `listed_in(city)` value seen for the restaurant (a restaurant can be listed in several Zomato browsing zones) |
 | `rest_types` | Split `rest_type` on `,` → `list[str]` |
 | `listing_types` | Merge all `listed_in(type)` values seen for the restaurant into a set |
 | `online_order`, `book_table` | `"Yes"`/`"No"` → `bool` |
@@ -143,9 +145,9 @@ flowchart LR
 class Restaurant(BaseModel):
     restaurant_id: str
     name: str
-    address: str
+    address: str | None
     location: str              # neighbourhood, e.g. "Indiranagar"
-    area: str                  # listed_in(city)
+    areas: list[str]           # listed_in(city) zones it appears under
     cuisines: list[str]
     rating: float | None
     votes: int
@@ -163,15 +165,15 @@ The script also writes `data/processed/lookups.json`, with the sorted lists of l
 
 ### 5.2 Budget Mapping
 
-The dataset gives cost for two in INR, and the user picks low / medium / high. Default tiers (configurable):
+The dataset gives cost for two in INR, and the user picks low / medium / high. The tiers are set at the 40th and 80th percentiles of `cost_for_two` across the 12,450 unique restaurants (measured in Phase 1). They are configurable in `config.py` / `.env`:
 
-| Tier | Cost for two (INR) |
-|---|---|
-| Low | ≤ 500 |
-| Medium | 501 – 1,200 |
-| High | > 1,200 |
+| Tier | Cost for two (INR) | Share of restaurants |
+|---|---|---|
+| Low | ≤ 300 | 41% |
+| Medium | 301 – 600 | 39% |
+| High | > 600 | 19% |
 
-After ingestion, check these cut-offs against the real distribution. Roughly the 40th and 80th percentiles of `cost_for_two` give tiers with sensible group sizes. Store the final cut-offs in config, not in code.
+The first proposal (≤ 500 / ≤ 1,200) would have put 72% of restaurants in "low" and 5% in "high", because this dataset is dominated by quick-service places (median ₹400 for two).
 
 ### 5.3 User Input (`models.py`, `ui/`)
 
@@ -303,18 +305,20 @@ Return your top {top_n} recommendations.
 
 ### 5.6 LLM Client (`llm.py`)
 
-Uses the Anthropic Python SDK with **structured outputs**. The SDK validates the response against a Pydantic schema, so there is no fragile JSON parsing.
+Uses the Groq Python SDK (`groq`) with **strict structured outputs**: `response_format` of type `json_schema` with `strict: true`. In strict mode Groq guarantees that the reply is valid JSON matching the schema. The app still validates it with Pydantic.
 
-**Output schema:**
+**Output schema.** Groq's strict mode needs every field listed as required, and `additionalProperties: false` on every object. Optional values are written as "required but may be null". `extra="forbid"` produces the `additionalProperties: false`:
 
 ```python
 class RankedPick(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     restaurant_id: str
     rank: int
     explanation: str            # 2–3 sentences, why it fits this user
-    caveats: str | None = None  # e.g. "No evidence about kids' seating"
+    caveats: str | None         # required, may be null; e.g. "No evidence about kids' seating"
 
 class LLMRecommendation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     picks: list[RankedPick]
     summary: str                # 2–3 sentence overview of the choices
 ```
@@ -322,43 +326,63 @@ class LLMRecommendation(BaseModel):
 **Call:**
 
 ```python
-import anthropic
+import groq
 
-client = anthropic.Anthropic()  # credentials from `ant auth login` or ANTHROPIC_API_KEY
-
-response = client.messages.parse(
-    model=settings.llm_model,                       # "claude-opus-5-5"
-    max_tokens=16000,
-    system=SYSTEM_PROMPT,
-    messages=[{"role": "user", "content": user_message}],
-    output_config={"effort": settings.llm_effort},  # "medium" default; "low" for speed
-    output_format=LLMRecommendation,
+client = groq.Groq(
+    api_key=settings.groq_api_key.get_secret_value(),   # GROQ_API_KEY from env or .env
+    timeout=settings.llm_timeout_seconds,
 )
 
-if response.stop_reason == "refusal":
-    raise LLMRefusal(response.stop_details)
-result: LLMRecommendation = response.parsed_output
+response = client.chat.completions.create(
+    model=settings.llm_model,                            # "openai/gpt-oss-120b"
+    messages=[
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_message},
+    ],
+    response_format={
+        "type": "json_schema",
+        "json_schema": {
+            "name": "restaurant_recommendations",
+            "strict": True,
+            "schema": LLMRecommendation.model_json_schema(),
+        },
+    },
+    reasoning_effort=settings.llm_reasoning_effort,      # low | medium | high
+    include_reasoning=False,                             # we only need the final answer
+    max_completion_tokens=8000,
+)
+
+choice = response.choices[0]
+if choice.finish_reason != "stop":                       # e.g. "length": output was cut off
+    raise LLMOutputError(choice.finish_reason)
+result = LLMRecommendation.model_validate_json(choice.message.content)
 ```
 
 **Configuration and behaviour:**
 
 | Setting | Default | Notes |
 |---|---|---|
-| `LLM_MODEL` | `claude-opus-5-5` | Configurable; swapping models is a config change |
-| `LLM_EFFORT` | `medium` | Ranking 20 items is moderate reasoning. Try `low` if latency matters and quality holds on the test set (§8) |
-| Thinking | Adaptive (always on for this model) | No `thinking` parameter needed |
+| `GROQ_API_KEY` | — (required) | Windows user environment variable or `.env`; held as a `SecretStr` so it never appears in logs |
+| `LLM_MODEL` | `openai/gpt-oss-120b` | Groq's strongest text model with strict JSON-schema support. Alternatives with the same support: `openai/gpt-oss-20b` (faster, cheaper) and `qwen/qwen3.8-27b`. Swapping is a config change; compare them in Phase 5 |
+| `LLM_REASONING_EFFORT` | `medium` | Ranking 20 items is moderate reasoning. Try `low` if latency matters and quality holds on the test set (§8). Reasoning tokens are billed even though `include_reasoning=False` hides them |
+| Temperature | API default | Groq's reasoning guide suggests 0.5–0.7; tune only if the evals show repetition or incoherence |
 | Timeouts / retries | SDK defaults (2 retries) | The SDK already retries 429/5xx; don't add a second retry loop |
-| Refusal fallback | Server-side `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`) | If the model declines a request, the API reruns it on a fallback model in the same call. Unlikely for restaurant data, but cheap insurance |
+| System prompt | Sent as a `system` message | Groq's reasoning guide advises putting instructions in the user message for some reasoning models. If Phase 5 shows rules being ignored, try merging the system prompt into the user message |
+
+Groq lists the full set of models available to a key at `GET /openai/v1/models`. It was checked when this design was updated (December 2026): the text models were `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
 
 **Errors are handled from most to least specific:**
 
 | Error | Behaviour |
 |---|---|
-| `anthropic.RateLimitError` (after SDK retries) | Show the deterministic fallback (§5.8) with a "high demand" notice |
-| `anthropic.APIStatusError` (other 4xx/5xx) | Log, show the deterministic fallback |
-| `anthropic.APIConnectionError` | Log, show the deterministic fallback |
-| `stop_reason == "refusal"` | Log the category, show the deterministic fallback |
-| Pydantic validation error | Should not happen with structured outputs. If it does, log and fall back |
+| `groq.AuthenticationError` / `PermissionDeniedError` (401/403) | Configuration problem: log loudly, show the deterministic fallback (§5.8) |
+| `groq.RateLimitError` (after SDK retries) | Show the deterministic fallback with a "high demand" notice. Groq keys have per-minute request and token limits, so expect this under load |
+| `groq.APIStatusError` (other 4xx/5xx, including a 400 schema-validation error) | Log, show the deterministic fallback |
+| `groq.APIConnectionError` | Log, show the deterministic fallback |
+| `finish_reason != "stop"` (e.g. `length`) | The output was cut off: log it, show the deterministic fallback |
+| Pydantic validation error | Should not happen in strict mode. If it does, log and fall back |
+
+Groq has no built-in "refusal" signal or fallback model. If a model declines, its reply won't contain valid picks, so the validator (§5.7) and fallback (§5.8) handle it.
 
 ### 5.7 Response Validator and Joiner (`recommender.py`)
 
@@ -424,7 +448,7 @@ sequenceDiagram
     participant R as CandidateRetriever
     participant P as PromptBuilder
     participant L as LLM client
-    participant C as Claude API
+    participant C as Groq API
 
     U->>UI: Fill form, click "Get recommendations"
     UI->>S: recommend(UserPreferences)
@@ -436,7 +460,7 @@ sequenceDiagram
         S->>P: build(prefs, candidates, relaxations)
         P-->>S: system prompt, user message
         S->>L: rank(system, message)
-        L->>C: messages.parse(...)
+        L->>C: chat.completions.create(... json_schema, strict)
         C-->>L: LLMRecommendation (structured)
         L-->>S: picks + summary
         S->>S: validate IDs, join dataset facts, top up
@@ -452,7 +476,7 @@ sequenceDiagram
 ```text
 restaurant-recs/
 ├── pyproject.toml
-├── .env.example                 # LLM_MODEL, LLM_EFFORT, budget cut-offs (no keys)
+├── .env.example                 # LLM_MODEL, LLM_REASONING_EFFORT, budget cut-offs (no real keys)
 ├── README.md
 ├── data/
 │   ├── raw/                     # HF cache (git-ignored)
@@ -471,7 +495,7 @@ restaurant-recs/
 │   ├── extras.py                # free-text extras → structured signals
 │   ├── retrieval.py             # filters, relaxation, pre-score, top-K
 │   ├── prompting.py             # prompt builder
-│   ├── llm.py                   # Claude client wrapper
+│   ├── llm.py                   # Groq client wrapper
 │   ├── recommender.py           # orchestration, validation, fallback
 │   └── ui/
 │       └── app.py               # Streamlit app
@@ -490,7 +514,7 @@ Run locally:
 
 ```bash
 pip install -e .
-ant auth login                     # or set ANTHROPIC_API_KEY
+setx GROQ_API_KEY "gsk_..."        # once; or put it in .env
 python -m restaurant_recs.ingestion.build
 streamlit run src/restaurant_recs/ui/app.py
 ```
@@ -516,7 +540,7 @@ streamlit run src/restaurant_recs/ui/app.py
 | "family-friendly", no evidence in reviews | The caveat says there is no evidence; it doesn't claim the place is family-friendly |
 | Very strict filters (forces relaxation) | The summary or explanations mention the relaxation |
 
-Run the evals whenever the prompt, model or effort level changes, and compare pass rates. Use them to decide whether `LLM_EFFORT=low` is good enough.
+Run the evals whenever the prompt, model or reasoning effort changes, and compare pass rates. Use them to decide whether `LLM_REASONING_EFFORT=low` or the smaller `openai/gpt-oss-20b` is good enough.
 
 ---
 
@@ -526,11 +550,13 @@ Run the evals whenever the prompt, model or effort level changes, and compare pa
 |---|---|
 | Load Parquet (once per process, cached with `st.cache_data`) | < 1 s |
 | Filtering + pre-scoring | < 50 ms |
-| LLM call (20 candidates, top 5) | Several seconds, depending on effort; show a spinner |
+| LLM call (20 candidates, top 5) | A few seconds on Groq, depending on reasoning effort; show a spinner |
 
-**Token budget per request:** about 1k (system prompt) + 4–5k (candidates) input, and about 1–2k output, plus thinking tokens.
+**Token budget per request:** about 1k (system prompt) + 4–5k (candidates) input, and about 1–2k output, plus reasoning tokens (billed as output, even when hidden).
 
-**Approximate cost** with `claude-opus-5-5` ($4 / M input, $20 / M output): about $0.03–0.08 per recommendation, depending on effort and thinking. To reduce cost: lower `K`, shorten review snippets, use `effort="low"`, or switch `LLM_MODEL` to a smaller model, keeping the change only if the evals still pass.
+**Cost:** Groq bills per token at per-model rates; see [groq.com/pricing](https://groq.com/pricing) for current prices. Multiply them by the token budget above, remembering that hidden reasoning tokens are billed as output. To reduce cost: lower `K`, shorten review snippets, use `LLM_REASONING_EFFORT=low`, or switch to `openai/gpt-oss-20b`, keeping the change only if the evals still pass.
+
+**Rate limits:** Groq keys have per-minute request and token limits, which depend on your plan. Check them in the Groq console. Response caching (below) and the deterministic fallback (§5.8) keep the app usable when a limit is hit.
 
 **Caching identical requests:** key on a hash of the normalised `UserPreferences` and keep results in memory for about 10 minutes. Repeated demo queries then cost nothing.
 
@@ -538,7 +564,7 @@ Run the evals whenever the prompt, model or effort level changes, and compare pa
 
 ## 10. Security and Reliability
 
-- **Credentials:** use `ant auth login` locally, or an environment variable / secret store when deployed. Never commit keys; `.env.example` holds only non-secret settings.
+- **Credentials:** `GROQ_API_KEY` as a user environment variable (preferred) or in the git-ignored `.env`; a secret store when deployed. The key is held as a `SecretStr`, so it doesn't appear in logs or error messages. Never commit keys; `.env.example` has an empty placeholder only.
 - **Prompt injection:** review text is written by the public. It is wrapped in tags, and the system prompt says to treat it as data. Because output is limited to candidate IDs plus text, and facts are joined from the dataset, a malicious review can at worst affect one explanation's wording.
 - **Hallucination control:** only known IDs are accepted, displayed facts come from the dataset, and the prompt says "say so instead of assuming".
 - **Graceful degradation:** every LLM failure path leads to the deterministic fallback, never to a blank page.
@@ -554,7 +580,7 @@ Run the evals whenever the prompt, model or effort level changes, and compare pa
 | 2. Retrieval | `retrieval.py` + `extras.py` | Filter and relaxation tests pass; budget cut-offs set from the real distribution |
 | 3. LLM | `prompting.py`, `llm.py`, `recommender.py` | End-to-end call from a script returns 5 valid picks; fallback works with the network off |
 | 4. UI | Streamlit form + cards | All five required output fields shown; relaxation notice and spinner work |
-| 5. Evaluation | `evals/` scenarios + runner | Pass rate recorded for `medium` and `low` effort; default chosen |
+| 5. Evaluation | `evals/` scenarios + runner | Pass rate recorded for `medium` and `low` reasoning effort (and `gpt-oss-20b`); default chosen |
 | 6. Polish | README, screenshots, response caching | A new user can run the app from the README alone |
 
 ---

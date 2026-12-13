@@ -15,17 +15,18 @@ This document lists the edge cases for every phase in [implementation-plan.md](i
 
 | ID | Scenario | Expected behaviour | Test | Priority |
 |---|---|---|---|---|
-| E0.01 | No credentials: neither `ANTHROPIC_API_KEY` nor an `ant auth login` profile | Smoke test fails with a clear message: "No Anthropic credentials found. Run `ant auth login` or set ANTHROPIC_API_KEY." No stack trace for the user | M | P1 |
-| E0.02 | Credentials exist but are invalid or expired (401) | Same clear message, naming the cause as authentication. Don't retry | M | P1 |
-| E0.03 | `ANTHROPIC_API_KEY` is set *and* an `ant` profile exists | The key takes priority. Document this in the README so an old key doesn't silently override a fresh login | M | P2 |
-| E0.04 | Corporate network: HTTPS proxy or SSL inspection blocks `api.anthropic.com` or `huggingface.co` | Connection error names the host. README explains `HTTPS_PROXY` and the corporate CA bundle (`SSL_CERT_FILE` / `REQUESTS_CA_BUNDLE`) | M | P1 |
+| E0.01 | No key: `GROQ_API_KEY` not set in the environment or `.env` (or set to blank) | Smoke test fails with a clear message: "No Groq API key found. Set GROQ_API_KEY (see README)." No stack trace for the user | U / M | P1 |
+| E0.02 | Key exists but is invalid or revoked (401) | Clear message naming authentication as the cause. Don't retry | M | P1 |
+| E0.03 | `GROQ_API_KEY` set as an environment variable *and* in `.env` | The environment variable takes priority. Document this in the README so an old key doesn't silently override a new one | M | P2 |
+| E0.04 | Corporate network: HTTPS proxy or SSL inspection blocks `api.groq.com` or `huggingface.co` | Connection error names the host. README explains `HTTPS_PROXY` and the corporate CA bundle (`SSL_CERT_FILE` / `REQUESTS_CA_BUNDLE`) | M | P1 |
 | E0.05 | Project path contains spaces, e.g. `OneDrive - Intel Corporation\...` | All scripts use `pathlib` and never build shell commands from unquoted paths. Ingestion and app both work from this path | I | P1 |
 | E0.06 | Project folder is synced by OneDrive | Large or generated files (`data/raw/`, `.venv/`, Parquet) can be locked mid-write or cause sync churn. Point `HF_HOME` / the data dir outside OneDrive, or exclude them from sync. Document this in the README | M | P2 |
 | E0.07 | Python older than 3.11 | `pyproject.toml` sets `requires-python = ">=3.11"`; install fails early with a clear message | M | P2 |
 | E0.08 | `.env` file missing | App runs on the defaults in `config.py` | U | P1 |
-| E0.09 | Invalid config: `budget_low_max >= budget_medium_max`, `top_k_candidates < default_top_n`, `min_candidates <= 0`, unknown `llm_effort` value | `Settings` validation fails at start-up with a message naming the bad setting | U | P2 |
+| E0.09 | Invalid config: `budget_low_max >= budget_medium_max`, `top_k_candidates < default_top_n`, `min_candidates <= 0`, unknown `llm_reasoning_effort` value | `Settings` validation fails at start-up with a message naming the bad setting | U | P2 |
 | E0.10 | Wrong or retired model ID in `LLM_MODEL` | API returns 404 / 400. Log it as a configuration error, not "LLM unavailable"; the app shows the fallback plus an admin-facing log line | I | P2 |
 | E0.11 | Dependency versions conflict (e.g., `pyarrow` vs `pandas`) | Pin compatible versions in `pyproject.toml`; check that a fresh virtual environment installs cleanly | M | P3 |
+| E0.12 | API key leaked: pasted into a chat or ticket, committed, or printed in a log | Revoke it in the Groq console and create a new one. Prevention: the key is a `SecretStr` (hidden in `repr` and logs), `.env` is git-ignored, and `.env.example` holds an empty placeholder | U / M | P1 |
 
 ---
 
@@ -66,7 +67,7 @@ This document lists the edge cases for every phase in [implementation-plan.md](i
 | E1.23 | `"0"` or a negative value | `None` (not a real price) | U | P2 |
 | E1.24 | Text with a currency sign, e.g. `"₹300"`, `"Rs 300"` | `300`, by stripping everything except digits and the decimal point | U | P3 |
 | E1.25 | Extreme outliers (e.g., ₹6,000+ for two) | Kept, tier = high; they must not distort the percentile check for cut-offs | U | P3 |
-| E1.26 | Cost exactly on a boundary (500, 1,200) | 500 → low, 501 → medium, 1,200 → medium, 1,201 → high (matches architecture §5.2) | U | P1 |
+| E1.26 | Cost exactly on a boundary (300, 600) | 300 → low, 301 → medium, 600 → medium, 601 → high (matches architecture §5.2) | U | P1 |
 | E1.27 | Many values stacked on a boundary (lots of "500" and "1,200" values) | Check the tier sizes in the build summary. Moving a cut-off by ₹1 can shift thousands of rows | M | P2 |
 
 ### 1d. Text Fields and Lists
@@ -234,9 +235,9 @@ This document lists the edge cases for every phase in [implementation-plan.md](i
 | E3.24 | Connection error or timeout (network down, proxy) | Deterministic fallback | U (mock) / M | P1 |
 | E3.25 | 401 / 403 (bad or expired credentials) | Fallback for the user **and** a loud configuration error in the log; not reported as a temporary failure | U (mock) | P1 |
 | E3.26 | 400 invalid request (bad parameter, beta header not accepted) | A bug: fallback for the user, error log including the request ID | U (mock) | P2 |
-| E3.27 | `stop_reason == "refusal"` (the whole fallback chain refused) | Log `stop_details.category`; deterministic fallback | U (mock) | P2 |
-| E3.28 | The refusal fallback ran and another model answered | Treat as success; log which model served it (`response.model`) | U (mock) | P3 |
-| E3.29 | `stop_reason == "max_tokens"`: output cut off, so parsing fails | Log it; deterministic fallback. If it happens often, raise `max_tokens` or shorten explanations | U (mock) | P2 |
+| E3.27 | Model declines or answers off-task (Groq has no explicit refusal signal) | The reply has no valid picks or doesn't parse: validator and deterministic fallback handle it; log the raw `finish_reason` | U (mock) | P2 |
+| E3.28 | 400 "Generated JSON does not match the expected schema" (possible in best-effort mode; strict mode shouldn't produce it) | Log with the request ID; deterministic fallback. Keep `strict: True`, and keep the schemas strict-compatible (all fields required, `additionalProperties: false`) | U (mock) | P2 |
+| E3.29 | `finish_reason == "length"`: output cut off (reasoning tokens count toward `max_completion_tokens`), so parsing fails | Log it; deterministic fallback. If it happens often, raise `max_completion_tokens`, lower reasoning effort or shorten explanations | U (mock) | P2 |
 | E3.32 | Very slow response (tens of seconds) | Set an SDK timeout suited to a web UI (e.g., 60 s). The spinner stays up; on timeout, fall back | M | P2 |
 | E3.33 | Response missing token usage | Logging handles missing fields (no `KeyError`) | U | P3 |
 
@@ -357,7 +358,7 @@ Before the demo, at minimum cover every **P1** row:
 
 | Phase | Cases | P1 | P1 themes |
 |---|---|---|---|
-| 0 | 11 | 5 | Credentials, proxy, paths with spaces, missing `.env` |
+| 0 | 12 | 6 | Missing key, leaked key, proxy, paths with spaces, missing `.env` |
 | 1 | 54 | 24 | Rating/cost parsing, null text fields, reviews, dedup, schema check, file output |
 | 2 | 43 | 25 | Validation, null handling in filters, relaxation steps, word-boundary matching, divide-by-zero |
 | 3 | 32 | 14 | Unknown/duplicate IDs, short lists, API failures, injection escaping |
@@ -365,7 +366,7 @@ Before the demo, at minimum cover every **P1** row:
 | 5 | 8 | 3 | Non-determinism, hostile and empty scenarios |
 | 6 | 11 | 5 | Cache key normalisation and versioning, not caching fallbacks, no secrets in logs, missing-ingestion message |
 | X | 5 | 3 | Snapshot disclaimer, city scope, INR labelling |
-| **Total** | **184** | **87** | |
+| **Total** | **185** | **88** | |
 
 ---
 

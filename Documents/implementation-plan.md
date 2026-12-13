@@ -11,9 +11,9 @@ This plan turns [architecture.md](architecture.md) into a build order. It meets 
 | 0 | Project setup | Repo, environment, config and credentials ready | — | 0.5 day |
 | 1 | Data ingestion | Clean `restaurants.parquet` + `lookups.json` | 0 | 1–1.5 days |
 | 2 | Candidate retrieval | Filters, relaxation and pre-scoring return ≤ 20 candidates | 1 | 1 day |
-| 3 | LLM recommendation engine | Prompt → Claude → validated, ranked recommendations | 2 | 1.5 days |
+| 3 | LLM recommendation engine | Prompt → Groq LLM → validated, ranked recommendations | 2 | 1.5 days |
 | 4 | User interface | Streamlit form and recommendation cards | 3 | 1 day |
-| 5 | Evaluation and tuning | Scenario evals, effort level and prompt chosen | 4 | 1 day |
+| 5 | Evaluation and tuning | Scenario evals; model, reasoning effort and prompt chosen | 4 | 1 day |
 | 6 | Polish and hand-off | README, caching, logging, demo | 5 | 0.5–1 day |
 
 Total: about 6.5–7.5 working days for one person. The sizes are planning estimates, not measurements.
@@ -49,23 +49,23 @@ flowchart LR
 **Tasks**
 
 - [ ] Create the folder layout from architecture §7 (`src/restaurant_recs/`, `tests/`, `evals/`, `prompts/`, `data/raw/`, `data/processed/`).
-- [ ] Create `pyproject.toml` with the dependencies: `datasets`, `pandas`, `pyarrow`, `pydantic>=2`, `pydantic-settings`, `anthropic`, `streamlit`, `pyyaml`; dev: `pytest`, `ruff`.
+- [ ] Create `pyproject.toml` with the dependencies: `datasets`, `pandas`, `pyarrow`, `pydantic>=2`, `pydantic-settings`, `groq`, `streamlit`, `pyyaml`; dev: `pytest`, `ruff`.
 - [ ] Create a virtual environment and run `pip install -e ".[dev]"`.
 - [ ] Add `.gitignore` entries: `.env`, `data/raw/`, `data/processed/*.parquet`, `.venv/`, `__pycache__/`.
 - [ ] Write `config.py` with a `Settings` class (pydantic-settings):
-  - `llm_model = "claude-opus-5-5"`, `llm_effort = "medium"`
-  - `budget_low_max = 500`, `budget_medium_max = 1200`
+  - `groq_api_key` (secret), `llm_model = "openai/gpt-oss-120b"`, `llm_reasoning_effort = "medium"`
+  - `budget_low_max`, `budget_medium_max` (set to 300 / 600 in Phase 1 from the data)
   - `min_candidates = 8`, `top_k_candidates = 20`, `default_top_n = 5`
   - `data_dir`, `prompt_version = "system_v1"`
 - [ ] Write `.env.example` with the non-secret settings above (no keys).
-- [ ] Set up credentials: `ant auth login` (or set `ANTHROPIC_API_KEY`).
-- [ ] Smoke test: a 5-line script that sends "Say hello" to `claude-opus-5-5` and prints the reply.
+- [ ] Set up credentials: `GROQ_API_KEY` as a user environment variable or in `.env`.
+- [ ] Smoke test: a short script that sends "Say hello" to the configured Groq model and prints the reply.
 - [ ] Initialise git and make the first commit.
 
 **Exit criteria**
 
 - `pytest` runs (zero tests is fine) and `ruff check` passes.
-- The smoke-test script gets a reply from Claude.
+- The smoke-test script gets a reply from the Groq model.
 
 ---
 
@@ -85,7 +85,7 @@ flowchart LR
 2. **Cleaning functions** in `ingestion/cleaning.py`, each a small pure function:
    - [ ] `parse_rating(str) -> float | None`
    - [ ] `parse_cost(str) -> int | None`
-   - [ ] `split_list(str) -> list[str]` (comma split, strip, title-case, drop empties)
+   - [ ] `split_list(str) -> list[str]` (comma split, strip, drop empties and duplicates; keep original spelling, see E1.33)
    - [ ] `parse_yes_no(str) -> bool`
    - [ ] `parse_reviews(str, max_reviews=3, max_chars=300) -> list[str]`: use `ast.literal_eval` inside try/except, strip "RATED" prefixes, and return `[]` on failure
    - [ ] `budget_tier(cost, low_max, medium_max) -> "low" | "medium" | "high" | None`
@@ -175,10 +175,10 @@ flowchart LR
    - [ ] `RankedPick`, `LLMRecommendation` (architecture §5.6).
    - [ ] `Recommendation`, `RecommendationResult` (architecture §5.7).
 3. **LLM client** in `llm.py`:
-   - [ ] `rank(system, user_message, top_n) -> LLMRecommendation`, using `client.messages.parse(..., output_format=LLMRecommendation)` with `output_config={"effort": settings.llm_effort}`.
-   - [ ] Turn on the server-side refusal fallback: `fallbacks: "default"` with beta `server-side-fallback-2026-07-01`. Confirm the exact SDK call against the Anthropic docs when you write it.
-   - [ ] Check `stop_reason == "refusal"` before reading the output.
-   - [ ] Catch `RateLimitError`, then `APIStatusError`, then `APIConnectionError`, and raise one internal `LLMUnavailable` error for all of them.
+   - [ ] `rank(system, user_message, top_n) -> LLMRecommendation`, using `client.chat.completions.create(...)` with `response_format` `json_schema` + `strict: True` built from `LLMRecommendation.model_json_schema()`, `reasoning_effort=settings.llm_reasoning_effort`, `include_reasoning=False` (architecture §5.6).
+   - [ ] Make the schemas strict-mode compatible: every field required (nullable instead of optional), `extra="forbid"`. Add a test that the generated JSON schema meets these rules.
+   - [ ] Check `finish_reason == "stop"` before parsing; anything else (e.g. `length`) is a failure.
+   - [ ] Catch `AuthenticationError`/`PermissionDeniedError` (log as a config error), then `RateLimitError`, `APIStatusError`, `APIConnectionError`, and raise one internal `LLMUnavailable` error for all of them.
    - [ ] Return the token usage and latency for logging.
 4. **Orchestration** in `recommender.py`:
    - [ ] `recommend(prefs) -> RecommendationResult`: retrieve → if empty, return early → build prompt → `rank` → validate → join.
@@ -206,7 +206,8 @@ flowchart LR
 | Risk | Mitigation |
 |---|---|
 | Explanations are generic | Prompt requires citing concrete data; tuned in Phase 5 |
-| Latency feels slow | Spinner in the UI; try `effort="low"` in Phase 5 |
+| Latency feels slow | Spinner in the UI; try `LLM_REASONING_EFFORT=low` or `gpt-oss-20b` in Phase 5 |
+| Groq rate limits hit during testing | SDK retries, then the deterministic fallback; cache responses (Phase 6) |
 | Model invents facts in explanations | Facts are shown from the dataset; eval checks in Phase 5 |
 
 ---
@@ -252,7 +253,7 @@ flowchart LR
 
 ## Phase 5: Evaluation and Tuning
 
-**Goal:** measure recommendation quality, then choose the prompt and effort level from evidence. *(Architecture §8)*
+**Goal:** measure recommendation quality, then choose the prompt, model and reasoning effort from evidence. *(Architecture §8)*
 
 **Tasks**
 
@@ -269,15 +270,15 @@ flowchart LR
   - Mapped extras: at least half the picks satisfy them, or the caveats explain why not.
   - Unmapped extras with no evidence: a caveat says so.
   - Relaxation scenarios: the relaxation is mentioned.
-- [ ] Record pass rate, average latency and average cost per run in `evals/results/<date>-<prompt>-<effort>.json`.
-- [ ] Run the evals at `effort=medium` and `effort=low`. Choose the default: the cheaper or faster setting, unless it loses noticeable quality.
+- [ ] Record pass rate, average latency and token usage per run in `evals/results/<date>-<prompt>-<model>-<effort>.json`.
+- [ ] Run the evals with `openai/gpt-oss-120b` at `medium` and `low` reasoning effort, and with `openai/gpt-oss-20b` at `medium`. Choose the default: the cheaper or faster setting, unless it loses noticeable quality.
 - [ ] Read 5–10 outputs by eye for tone and usefulness. Revise the prompt as `system_v2.txt` if needed and re-run.
 - [ ] Update `config.py` and `.env.example` with the chosen settings.
 
 **Exit criteria**
 
 - The eval runner produces a pass-rate report.
-- The default prompt version and effort level are chosen and recorded, with the eval results to back them.
+- The default prompt version, model and reasoning effort are chosen and recorded, with the eval results to back them.
 - No eval run shows a recommendation outside the candidate set.
 
 ---
@@ -292,7 +293,7 @@ flowchart LR
 - [ ] Structured logging per request: preferences, candidate count, relaxations, prompt version, model, effort, latency, token usage, dropped IDs, fallback used.
 - [ ] README:
   - What the project does and a screenshot.
-  - Setup: install, `ant auth login` or `ANTHROPIC_API_KEY`, ingestion, run.
+  - Setup: install, `GROQ_API_KEY`, ingestion, run.
   - Config options.
   - Known limits: Bangalore-only data, ratings as of the dataset snapshot.
   - How to run tests and evals.

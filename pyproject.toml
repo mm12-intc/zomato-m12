@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "restaurant-recs"
 version = "0.1.0"
-description = "AI-powered restaurant recommendations from the Zomato dataset, ranked and explained by Claude."
+description = "AI-powered restaurant recommendations from the Zomato dataset, ranked and explained by an LLM on Groq."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=1.0",
     "datasets>=2.19",
+    "groq>=1.0",
     "pandas>=2.2",
     "pyarrow>=15",
     "pydantic>=2.6",

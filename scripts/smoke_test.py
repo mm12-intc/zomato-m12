@@ -1,4 +1,4 @@
-"""Phase 0 smoke test: check that Claude answers with your credentials and settings.
+"""Phase 0 smoke test: check that the Groq model answers with your key and settings.
 
 Run from the project root:
     python scripts/smoke_test.py
@@ -6,7 +6,7 @@ Run from the project root:
 
 import sys
 
-import anthropic
+import groq
 
 from restaurant_recs.config import get_settings
 
@@ -16,48 +16,46 @@ def main() -> int:
     print(f"Model: {settings.llm_model}")
 
     try:
-        # Credentials come from ANTHROPIC_API_KEY or an `ant auth login` profile.
-        client = anthropic.Anthropic(timeout=settings.llm_timeout_seconds)
-        response = client.messages.create(
+        # The key comes from GROQ_API_KEY (environment or .env). If it's unset here,
+        # the SDK still looks for GROQ_API_KEY itself and raises GroqError if missing.
+        api_key = settings.groq_api_key.get_secret_value() if settings.groq_api_key else None
+        client = groq.Groq(api_key=api_key, timeout=settings.llm_timeout_seconds)
+        response = client.chat.completions.create(
             model=settings.llm_model,
-            max_tokens=2000,
-            output_config={"effort": "low"},
             messages=[{"role": "user", "content": "Say hello in one short sentence."}],
+            reasoning_effort="low",
+            include_reasoning=False,
+            max_completion_tokens=1024,
         )
-    except anthropic.AuthenticationError:
-        return fail(
-            "Authentication failed (401): your API key or sign-in is invalid or expired.\n"
-            "Run `ant auth login` again, or set a valid ANTHROPIC_API_KEY."
-        )
-    except anthropic.PermissionDeniedError:
-        return fail("Permission denied (403): this key or workspace can't use this model.")
-    except anthropic.NotFoundError:
+    except groq.AuthenticationError:
+        return fail("Authentication failed (401): your GROQ_API_KEY is invalid or revoked.")
+    except groq.PermissionDeniedError:
+        return fail("Permission denied (403): this key can't use this model.")
+    except groq.NotFoundError:
         return fail(f"Model not found (404): check LLM_MODEL in .env (now '{settings.llm_model}').")
-    except anthropic.RateLimitError:
+    except groq.RateLimitError:
         return fail("Rate limited (429) even after retries. Wait a minute and try again.")
-    except anthropic.APIConnectionError as exc:
+    except groq.APIConnectionError as exc:
         return fail(
-            f"Could not reach api.anthropic.com: {exc}\n"
+            f"Could not reach api.groq.com: {exc}\n"
             "Behind a corporate proxy? Check HTTPS_PROXY. For SSL errors, point "
             "SSL_CERT_FILE at your company's CA bundle (see README)."
         )
-    except anthropic.APIStatusError as exc:
+    except groq.APIStatusError as exc:
         return fail(f"API error {exc.status_code}: {exc.message}")
-    except (anthropic.AnthropicError, TypeError) as exc:
-        # The SDK raises this when it finds no credentials at all.
-        return fail(
-            f"{exc}\nNo Anthropic credentials found. Run `ant auth login` or set ANTHROPIC_API_KEY."
-        )
+    except groq.GroqError as exc:
+        # Raised when no API key can be found at all.
+        return fail(f"{exc}\nNo Groq API key found. Set GROQ_API_KEY (see README).")
 
-    if response.stop_reason == "refusal":
-        return fail("The model declined the request (stop_reason = refusal).")
-
-    reply = "".join(block.text for block in response.content if block.type == "text").strip()
+    choice = response.choices[0]
+    reply = (choice.message.content or "").strip()
+    if not reply:
+        return fail(f"Empty reply (finish_reason = {choice.finish_reason}).")
     print(f"Reply: {reply}")
-    print(
-        f"Tokens: {response.usage.input_tokens} in, {response.usage.output_tokens} out. "
-        "Smoke test passed."
-    )
+    usage = response.usage
+    if usage:
+        print(f"Tokens: {usage.prompt_tokens} in, {usage.completion_tokens} out.")
+    print("Smoke test passed.")
     return 0
 
 

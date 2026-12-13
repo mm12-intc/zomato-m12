@@ -15,6 +15,7 @@ dist/
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*.parquet
+data/processed/lookups.json
 data/processed/*.tmp
 
 # Editors and OS

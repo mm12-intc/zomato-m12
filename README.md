@@ -1,10 +1,10 @@
-# Restaurant Recommendations (Zomato + Claude)
+# Restaurant Recommendations (Zomato + Groq)
 
-An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to match your preferences, then uses Claude to rank the best options and explain why each one fits.
+An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to match your preferences, then uses an LLM on Groq (default: `openai/gpt-oss-120b`) to rank the best options and explain why each one fits.
 
 Design documents are in [Documents/](Documents/): the [problem statement](Documents/ProblemStatement.md), [architecture](Documents/architecture.md), [implementation plan](Documents/implementation-plan.md) and [edge cases](Documents/edge-case.md).
 
-> **Status:** Phase 0 (project setup) is done. The data pipeline, recommender and UI come in later phases.
+> **Status:** Phase 0 (setup) and Phase 1 (data ingestion) are done. Retrieval, the recommender and the UI come in later phases.
 
 ## Setup
 
@@ -18,7 +18,7 @@ py -3.12 --version
 
 ### 2. Create a virtual environment and install
 
-Windows (PowerShell). Create the environment at a **short path outside OneDrive**. Inside a long OneDrive path, the install fails because some `anthropic` package files go over Windows' 260-character path limit.
+Windows (PowerShell). Create the environment at a **short path outside OneDrive**. Inside a long OneDrive path, the install can fail because some package files go over Windows' 260-character path limit.
 
 ```powershell
 py -3.12 -m venv $env:USERPROFILE\venvs\restaurant-recs
@@ -39,22 +39,24 @@ pip install -e ".[dev]"
 
 If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
-### 3. Connect to Claude
+### 3. Add your Groq API key
 
-Use one of these:
+Create a key at [console.groq.com/keys](https://console.groq.com/keys) (it starts with `gsk_`). Then use one of these:
 
-- **Sign in (recommended):** install the [`ant` CLI](https://github.com/anthropics/anthropic-cli/releases) (on Windows, use the release zip or `go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest`), then run `ant auth login` and approve in the browser. No API key is needed.
-- **API key:** create a key at [platform.claude.com](https://platform.claude.com/keys/api-keys) and set it in your shell. Don't put it in `.env` or commit it.
+- **Windows user environment variable (recommended):** stored once for your account, outside the project folder, so OneDrive never syncs it. Open a new terminal afterwards.
 
   ```powershell
-  $env:ANTHROPIC_API_KEY = "sk-ant-..."     # this terminal only
+  setx GROQ_API_KEY "gsk_..."
   ```
 
-If `ANTHROPIC_API_KEY` is set, it takes priority over an `ant` sign-in.
+- **`.env` file:** copy `.env.example` to `.env` and fill in `GROQ_API_KEY=`. `.env` is git-ignored, but it lives in the project folder, so OneDrive syncs it.
+- **This terminal only:** `$env:GROQ_API_KEY = "gsk_..."`
+
+An environment variable takes priority over `.env`. Never commit a key or paste it into chats or tickets. If one leaks, revoke it at console.groq.com and create a new one.
 
 ### 4. Optional settings
 
-Copy `.env.example` to `.env` to change the model, effort level, budget tiers or folders. Every setting has a default, so `.env` is optional.
+Copy `.env.example` to `.env` to change the model, reasoning effort, budget tiers or folders. Every setting except the key has a default.
 
 ### 5. Check that it works
 
@@ -64,11 +66,29 @@ ruff check .
 python scripts/smoke_test.py
 ```
 
-The smoke test sends one short message to Claude and prints the reply. If it fails, it says why (credentials, model name, network).
+The smoke test sends one short message to the Groq model and prints the reply. If it fails, it says why (missing or invalid key, model name, network).
+
+### 6. Build the restaurant data
+
+```powershell
+python -m restaurant_recs.ingestion.build
+```
+
+The first run downloads the Zomato dataset (574 MB) from Hugging Face into `~/.cache/huggingface`; later runs reuse it. It writes `data/processed/restaurants.parquet` (about 4 MB, 12,450 restaurants) and `data/processed/lookups.json`, and prints a summary. It takes about 20–40 seconds after the download.
+
+What the build does:
+
+- **Deduplicates:** each restaurant appears once (the source lists most restaurants several times).
+- **Cleans:** parses ratings ("4.1/5", "NEW") and costs ("1,200").
+- **Repairs text:** fixes garbled characters (e.g. "CafÃƒÂ…" → "Café").
+- **Trims reviews:** keeps 3 short review snippets per restaurant.
+- **Assigns budget tiers:** low ≤ ₹300, medium ≤ ₹600, high > ₹600 for two (change these in `.env`).
+
+The dataset version is pinned in `config.py` (`dataset_revision`), so rebuilding always gives the same result.
 
 ## Corporate networks
 
-- **Proxy:** `pip`, Hugging Face downloads and the Claude SDK all use the `HTTPS_PROXY` / `https_proxy` environment variable. Set it if your network needs a proxy.
+- **Proxy:** `pip`, Hugging Face downloads and the Groq SDK all use the `HTTPS_PROXY` / `https_proxy` environment variable. Set it if your network needs a proxy.
 - **SSL errors** (`CERTIFICATE_VERIFY_FAILED`): your network may inspect HTTPS traffic. Ask IT for the company CA bundle and set `SSL_CERT_FILE` and `REQUESTS_CA_BUNDLE` to its path.
 
 ## OneDrive
