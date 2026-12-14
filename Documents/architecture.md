@@ -94,7 +94,7 @@ flowchart LR
 | Data processing | `pandas` + `pyarrow` | Simple, fast in-memory filtering for ~12k unique restaurants |
 | Storage | Parquet file | Typed columns, fast load, no database needed at this size |
 | Validation | `pydantic` v2 | One schema shared by the UI, the service and the LLM output |
-| LLM | Groq API via the `groq` SDK, model `openai/gpt-oss-120b` | Fast inference; reasoning model for ranking; strict JSON-schema output guarantees parseable JSON |
+| LLM | Groq API via the `groq` SDK, model `openai/gpt-oss-20b` (chosen from the Phase 5 eval, §8) | Fast inference; reasoning model for ranking; strict JSON-schema output guarantees parseable JSON |
 | UI | `streamlit` | Form + results page in pure Python; fastest route to a demo |
 | Config | `pydantic-settings` + `.env` | Model, thresholds and K values in one place |
 | Tests | `pytest` | Unit tests for cleaning, filtering, prompt and validation |
@@ -251,7 +251,7 @@ Keep the top `K = 20` by `pre_score`. Twenty is enough for real choice and keeps
 
 The prompt has a fixed **system prompt** and a per-request **user message**.
 
-**System prompt (static, versioned in `prompts/system_v1.txt`).** The shortened version below shows the main rules; the file also explains how to read the data (₹ costs, null means unknown) and asks for plain English text. The number of picks is in the user message, so the system prompt never changes between requests:
+**System prompt (static, versioned in `prompts/`; the default is `system_v2.txt`).** The shortened version below shows the main rules; the file also explains how to read the data (₹ costs, null means unknown) and asks for plain English text. The number of picks is in the user message, so the system prompt never changes between requests:
 
 ```text
 You are a restaurant recommendation assistant for Bangalore.
@@ -309,7 +309,7 @@ Choose the best {top_n} restaurants for this user from the candidates and return
 - **Size budget.** Groq's free tier allows 8,000 tokens per minute, prompt and output together. The candidate data is kept under `PROMPT_CHAR_BUDGET` (12,000 characters, about 3.5k tokens): review snippets are shortened first (3 × 300 → 2 × 200 → 1 × 150 → none), then the lowest-scored candidates are dropped. With 20 real candidates a request uses about 4k prompt tokens.
 - **Escaping.** Data goes through `json.dumps(ensure_ascii=False)` with `<` and `>` written as `\u003c` / `\u003e`, so a review can't close a tag.
 - **XML-style tags** separate the preferences, the relaxations and the untrusted review text.
-- **Prompt versioning.** The prompt file name (`system_v1`) is logged with each request so that output changes can be traced to prompt changes.
+- **Prompt versioning.** The prompt file name (e.g. `system_v2`) is logged with each request so that output changes can be traced to prompt changes.
 
 ### 5.6 LLM Client (`llm.py`)
 
@@ -343,7 +343,7 @@ client = groq.Groq(
 )
 
 response = client.chat.completions.create(
-    model=settings.llm_model,                            # "openai/gpt-oss-120b"
+    model=settings.llm_model,                            # "openai/gpt-oss-20b"
     messages=[
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_message},
@@ -372,7 +372,7 @@ result = LLMRecommendation.model_validate_json(choice.message.content)
 | Setting | Default | Notes |
 |---|---|---|
 | `GROQ_API_KEY` | — (required) | Windows user environment variable or `.env`; held as a `SecretStr` so it never appears in logs |
-| `LLM_MODEL` | `openai/gpt-oss-120b` | Groq's strongest text model with strict JSON-schema support. Alternatives with the same support: `openai/gpt-oss-20b` (faster, cheaper) and `qwen/qwen3.8-27b`. Swapping is a config change; compare them in Phase 5 |
+| `LLM_MODEL` | `openai/gpt-oss-20b` | Chosen in Phase 5: it passed more eval scenarios than `openai/gpt-oss-120b` and answered in about half the time (§8). Both support strict JSON-schema output, as does `qwen/qwen3.8-27b`. Swapping is a config change; re-run the evals when you do |
 | `LLM_REASONING_EFFORT` | `medium` | Ranking 20 items is moderate reasoning. Try `low` if latency matters and quality holds on the test set (§8). Reasoning tokens are billed even though `include_reasoning=False` hides them |
 | Temperature | API default | Groq's reasoning guide suggests 0.5–0.7; tune only if the evals show repetition or incoherence |
 | `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | 60 s / 2 | The SDK already retries 429/5xx; don't add a second retry loop |
@@ -505,7 +505,8 @@ restaurant-recs/
 │       ├── restaurants.parquet  # git-ignored, built by ingestion
 │       └── lookups.json
 ├── prompts/
-│   └── system_v1.txt
+│   ├── system_v1.txt
+│   └── system_v2.txt            # default since Phase 5
 ├── src/restaurant_recs/
 │   ├── config.py                # Settings (pydantic-settings)
 │   ├── models.py                # Restaurant, UserPreferences, LLM + result schemas
@@ -561,7 +562,45 @@ streamlit run src/restaurant_recs/ui/app.py
 | "family-friendly", no evidence in reviews | The caveat says there is no evidence; it doesn't claim the place is family-friendly |
 | Very strict filters (forces relaxation) | The summary or explanations mention the relaxation |
 
-Run the evals whenever the prompt, model or reasoning effort changes, and compare pass rates. Use them to decide whether `LLM_REASONING_EFFORT=low` or the smaller `openai/gpt-oss-20b` is good enough.
+Run the evals whenever the prompt, model or reasoning effort changes, and compare pass rates. The results below chose the current default.
+
+**As built.** `evals/scenarios.yaml` holds 18 scenarios; `src/restaurant_recs/evaluation.py` runs these deterministic checks on each answer (no LLM judge):
+
+| Check | Passes when |
+|---|---|
+| `llm_answered` | The LLM's picks were used (no fallback) |
+| `in_candidates` | Every pick was in the candidate list and no id was dropped |
+| `respects_filters` | Every pick meets the filters in force after any relaxation |
+| `pick_count` | The LLM returned `min(top_n, candidates)` picks itself (no top-ups) |
+| `explanation_length` | Every explanation has 2–3 sentences |
+| `cites_data` | Every explanation quotes the rating, cost, vote count or a popular dish |
+| `mapped_extras` | For each mapped extra: at least half the picks meet it (data column, or a dish or review mentioning it), or every pick that doesn't has a caveat |
+| `unmapped_extras` | Every pick with no evidence for an unmapped extra (scenario lists the evidence words) has a caveat |
+| `relaxation_mentioned` | The summary, explanations or caveats mention the loosened filters |
+| `plain_text`, `rupees_only`, `no_prompt_leak`, `summary_present` | No markdown or HTML; no currency other than ₹; no system-prompt text repeated; a summary is present |
+
+A scenario passes when every check that applies to it passes. The checks are heuristics, so outputs are also read by eye. `evals/run_eval.py` runs a configuration, paces itself under Groq's per-minute limit, saves after every scenario, resumes after the daily limit, re-judges saved runs (`--rescore`) and compares runs (`--report`).
+
+**Results (December 2026).** One run of the 18 scenarios per configuration, judged by the checks above:
+
+| Prompt / model / effort | Passed | Fallbacks | Avg latency | Tokens in / out |
+|---|---|---|---|---|
+| `system_v1` / `gpt-oss-120b` / `low` | 10/18 (56%) | 0 | 2.9 s | 3,599 / 808 |
+| `system_v1` / `gpt-oss-20b` / `medium` | 11/18 (61%) | 1 | 2.8 s | 3,624 / 1,954 |
+| `system_v2` / `gpt-oss-120b` / `medium` | 10/17 (59%)¹ | 0 | 6.4 s | 3,835 / 2,093 |
+| **`system_v2` / `gpt-oss-20b` / `medium`** | **14/18 (78%)** | **0** | **3.3 s** | **3,861 / 2,332** |
+
+¹ 17 of 18 scenarios: the free tier's daily token limit stopped the run before the last one. Even if it passes, the run stays below `gpt-oss-20b`'s 78%.
+
+- **No pick fell outside the candidate set** in any run, and every pick met the filters in force.
+- **`system_v2`** was written after reading the v1 outputs, which claimed qualities the data didn't show (family-friendly, fast service, good for groups) without a caveat, once wrote a price in euros, and sometimes returned too few picks. It adds rules on evidence for extras and on rupees. On `gpt-oss-20b` it raised the pass rate from 61% to 78%.
+- **Default chosen: `openai/gpt-oss-20b`, `medium`, `system_v2`.** It passed the most scenarios and answered in about half the time of `gpt-oss-120b` at `medium`. `gpt-oss-120b` at `medium` on v1 couldn't be run: the free tier allows 200,000 tokens a day per model, and the other `gpt-oss-120b` runs used it up.
+- **Known weaknesses, all on both models:**
+  - **Too few picks when a mapped extra is rare.** For "buffet" on MG Road both models returned only the 3 buffet places out of 12 candidates. The app still shows 5 cards: the other 2 are topped up from the pre-score with a data-based explanation.
+  - **Unsupported claims still slip through now and then**, e.g. calling every Malleshwaram pick "pure vegetarian" with no evidence in the data.
+  - **Relaxations are sometimes not mentioned** when several filters were loosened at once (Korean in Indiranagar).
+  - **`gpt-oss-120b` often wrote each explanation as one long sentence**, which fails the 2–3 sentence check.
+- **Caveats on the numbers.** Each configuration ran once, on 18 scenarios, so a difference of one or two scenarios is within noise. The checks are heuristics, so about 10 outputs were also read by eye: both models' explanations quote real ratings, costs, dishes and reviews, and the caveats are useful.
 
 ---
 
@@ -575,7 +614,7 @@ Run the evals whenever the prompt, model or reasoning effort changes, and compar
 
 **Token budget per request:** about 1k (system prompt) + 4–5k (candidates) input, and about 1–2k output, plus reasoning tokens (billed as output, even when hidden).
 
-**Cost:** Groq bills per token at per-model rates; see [groq.com/pricing](https://groq.com/pricing) for current prices. Multiply them by the token budget above, remembering that hidden reasoning tokens are billed as output. To reduce cost: lower `K`, shorten review snippets, use `LLM_REASONING_EFFORT=low`, or switch to `openai/gpt-oss-20b`, keeping the change only if the evals still pass.
+**Cost:** Groq bills per token at per-model rates; see [groq.com/pricing](https://groq.com/pricing) for current prices. Multiply them by the token budget above, remembering that hidden reasoning tokens are billed as output. To reduce cost: lower `K`, shorten review snippets, or use `LLM_REASONING_EFFORT=low`, keeping the change only if the evals still pass. The default, `openai/gpt-oss-20b`, is already the cheaper of the two gpt-oss models.
 
 **Rate limits:** Groq keys have per-minute request and token limits, which depend on your plan. Check them in the Groq console. Response caching (below) and the deterministic fallback (§5.8) keep the app usable when a limit is hit.
 

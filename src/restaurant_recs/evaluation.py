@@ -16,8 +16,14 @@ from typing import Any
 
 import yaml
 
-from restaurant_recs.extras import Signal, matches, parse_extras
-from restaurant_recs.models import Recommendation, RecommendationResult, UserPreferences
+from restaurant_recs.extras import KEYWORDS, Signal, matches, parse_extras
+from restaurant_recs.models import (
+    LLMUsage,
+    Recommendation,
+    RecommendationResult,
+    Restaurant,
+    UserPreferences,
+)
 from restaurant_recs.retrieval import RetrievalResult
 
 # Phrases from the system prompt that should never be repeated back to the user.
@@ -28,6 +34,8 @@ PROMPT_MARKERS = (
     "you are a restaurant recommendation assistant",
 )
 MARKUP = ("**", "##", "](", "`", "<", ">")
+# Prices are in rupees; any other currency in the text was made up.
+OTHER_CURRENCIES = ("$", "€", "£", "usd", "eur")
 # Words showing the LLM told the user a filter was loosened.
 RELAX_WORDS = (
     "relax",
@@ -187,6 +195,7 @@ def run_checks(
             "relaxation_mentioned",
             "plain_text",
             "no_prompt_leak",
+            "rupees_only",
             "summary_present",
         )
         return checks + [Check(name, None, "LLM did not answer") for name in names]
@@ -217,21 +226,41 @@ def run_checks(
     leaked = [m for m in PROMPT_MARKERS if m in everything]
     checks.append(Check("no_prompt_leak", not leaked, "; ".join(leaked)))
 
+    currencies = sorted(
+        {c for c in OTHER_CURRENCIES if re.search(_currency_pattern(c), everything)}
+    )
+    checks.append(Check("rupees_only", not currencies, " ".join(currencies)))
+
     checks.append(Check("summary_present", bool(result.summary)))
     return checks
 
 
+def _currency_pattern(symbol: str) -> str:
+    return rf"\b{symbol}\b" if symbol.isalpha() else re.escape(symbol)
+
+
+def meets_signal(rec: Recommendation, signal: Signal) -> bool:
+    """The data column says so, or a dish or review mentions it ("coffee" for cafe)."""
+    if matches(rec.restaurant.model_dump(), signal):
+        return True
+    words = [w for w in KEYWORDS[signal] if len(w) > 3]
+    return has_evidence(rec, words) if words else False
+
+
 def _mapped_extras(recs: list[Recommendation], signals: set[Signal]) -> Check:
-    """At least half the picks meet every mapped extra, or the ones that don't say so."""
+    """For each mapped extra: at least half the picks meet it, or every pick that
+    doesn't has a caveat."""
     if not signals or not recs:
         return Check("mapped_extras", None, "no mapped extras")
-    satisfied = [r for r in recs if all(matches(r.restaurant.model_dump(), s) for s in signals)]
-    unexplained = [r.restaurant.name for r in recs if r not in satisfied and not r.caveats]
-    passed = len(satisfied) * 2 >= len(recs) or not unexplained
-    detail = f"{len(satisfied)}/{len(recs)} meet {sorted(signals)}"
-    if not passed:
-        detail += f"; no caveat: {', '.join(unexplained)}"
-    return Check("mapped_extras", passed, detail)
+    problems = []
+    details = []
+    for signal in sorted(signals):
+        meeting = [r for r in recs if meets_signal(r, signal)]
+        unexplained = [r.restaurant.name for r in recs if r not in meeting and not r.caveats]
+        details.append(f"{signal}: {len(meeting)}/{len(recs)}")
+        if len(meeting) * 2 < len(recs) and unexplained:
+            problems.append(f"{signal} without caveat: {', '.join(unexplained)}")
+    return Check("mapped_extras", not problems, "; ".join(problems or details))
 
 
 def _unmapped_extras(recs: list[Recommendation], terms: tuple[str, ...]) -> Check:
@@ -278,6 +307,7 @@ class ScenarioRecord:
     usage: dict[str, Any] | None
     summary: str | None
     picks: list[dict[str, Any]] = field(default_factory=list)
+    dropped_ids: list[str] = field(default_factory=list)
 
 
 def make_record(
@@ -296,6 +326,7 @@ def make_record(
         latency_ms=result.latency_ms,
         usage=result.usage.model_dump() if result.usage else None,
         summary=result.summary,
+        dropped_ids=result.dropped_ids,
         picks=[
             {
                 "rank": r.rank,
@@ -347,3 +378,31 @@ def summarise(records: list[dict[str, Any]]) -> dict[str, Any]:
         "avg_completion_tokens": avg("completion_tokens"),
         "avg_reasoning_tokens": avg("reasoning_tokens"),
     }
+
+
+def result_from_record(
+    record: dict[str, Any], restaurants: dict[str, Restaurant], prompt_version: str
+) -> RecommendationResult:
+    """Rebuild a result from a saved record, so checks can be re-run without the LLM."""
+    return RecommendationResult(
+        recommendations=[
+            Recommendation(
+                rank=pick["rank"],
+                restaurant=restaurants[pick["id"]],
+                explanation=pick["explanation"],
+                caveats=pick["caveats"],
+                source=pick["source"],
+            )
+            for pick in record["picks"]
+        ],
+        summary=record["summary"],
+        relaxations=record["relaxations"],
+        candidate_count=record["candidate_count"],
+        candidates_sent=record["candidates_sent"],
+        model=record["model"],
+        prompt_version=prompt_version,
+        fallback_reason=record["fallback_reason"],
+        dropped_ids=record.get("dropped_ids", []),
+        usage=LLMUsage(**record["usage"]) if record["usage"] else None,
+        latency_ms=record["latency_ms"],
+    )

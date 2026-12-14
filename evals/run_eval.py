@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 import time
 from collections import deque
@@ -25,15 +26,34 @@ from datetime import date
 from pathlib import Path
 
 from restaurant_recs.config import PROJECT_ROOT, Settings
-from restaurant_recs.evaluation import load_scenarios, make_record, run_checks, summarise
+from restaurant_recs.evaluation import (
+    load_scenarios,
+    make_record,
+    result_from_record,
+    run_checks,
+    summarise,
+)
 from restaurant_recs.llm import GroqRanker, LLMResponse, LLMUnavailable
 from restaurant_recs.prompting import UserMessage
 from restaurant_recs.recommender import Recommender
+from restaurant_recs.repository import load_restaurants, to_restaurant
 from restaurant_recs.retrieval import get_retriever
 
 EVALS_DIR = PROJECT_ROOT / "evals"
 RESULTS_DIR = EVALS_DIR / "results"
 DAILY_LIMIT_WORDS = ("per day", "tpd", "rpd")
+# Failures that say nothing about the model: wait and try the scenario again.
+TRANSIENT = {"rate_limit", "connection"}
+MAX_DAILY_WAIT = 45 * 60  # longer than this, stop and let the user resume later
+
+
+def retry_after_seconds(message: str) -> float | None:
+    """Read Groq's "Please try again in 4m37.3s" hint."""
+    match = re.search(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", message)
+    if not match or not any(match.groups()):
+        return None
+    hours, minutes, seconds = (float(g) if g else 0.0 for g in match.groups())
+    return hours * 3600 + minutes * 60 + seconds
 
 
 class RecordingRanker(GroqRanker):
@@ -132,7 +152,8 @@ def run(args: argparse.Namespace) -> int:
     for scenario in scenarios:
         if scenario.id in done:
             continue
-        for attempt in range(3):
+        attempt = 0
+        while attempt < 3:
             pacer.wait()
             result = recommender.recommend(scenario.preferences)
             usage = result.usage
@@ -140,17 +161,33 @@ def run(args: argparse.Namespace) -> int:
                 (usage.prompt_tokens or 0) + (usage.completion_tokens or 0) if usage else None
             )
             error = ranker.last_error
-            if result.fallback_reason != "rate_limit":
+            if result.fallback_reason not in TRANSIENT:
                 break
             if error and any(word in error.casefold() for word in DAILY_LIMIT_WORDS):
+                wait = retry_after_seconds(error)
+                if wait is not None and wait <= MAX_DAILY_WAIT:
+                    # Groq refills the daily allowance continuously: a short wait is enough.
+                    print(f"  daily limit, waiting {wait / 60:.1f} min for the allowance to refill")
+                    time.sleep(wait + 5)
+                    continue
                 save(path, data)
                 print(
                     f"\nDaily token limit reached. {len(data['scenarios'])} scenarios saved "
                     f"in {path.name}. Run the same command later to continue.\n{error}"
                 )
                 return 3
-            print(f"  rate limited, waiting a minute (attempt {attempt + 1})")
+            attempt += 1
+            print(f"  {result.fallback_reason}, waiting a minute (attempt {attempt})")
             time.sleep(60)
+        else:
+            if result.fallback_reason == "connection":
+                # A network problem says nothing about the model: don't record it.
+                save(path, data)
+                print(
+                    f"\nCan't reach Groq. {len(data['scenarios'])} scenarios saved in "
+                    f"{path.name}. Check the network, then run the same command to continue."
+                )
+                return 4
 
         checks = run_checks(scenario, retriever.retrieve(scenario.preferences), result)
         record = make_record(scenario, checks, result, error)
@@ -181,6 +218,30 @@ def print_summary(name: str, data: dict) -> None:
     )
     for check, rate in s["check_pass_rates"].items():
         print(f"  {check:<22} {rate:.0%}")
+
+
+def rescore(scenarios_file: Path) -> int:
+    """Re-run the checks on every saved result, without calling the LLM. Use it after
+    changing a check, so old runs are judged the same way as new ones."""
+    scenarios = {s.id: s for s in load_scenarios(scenarios_file)}
+    retriever = get_retriever()
+    df = load_restaurants()
+    restaurants = {row["restaurant_id"]: to_restaurant(row) for _, row in df.iterrows()}
+    for path in sorted(RESULTS_DIR.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not data["complete"]:
+            print(f"{path.name}: skipped, run not finished (it may still be writing)")
+            continue
+        prompt = data["config"]["prompt_version"]
+        for i, record in enumerate(data["scenarios"]):
+            scenario = scenarios[record["id"]]
+            result = result_from_record(record, restaurants, prompt)
+            checks = run_checks(scenario, retriever.retrieve(scenario.preferences), result)
+            data["scenarios"][i] = asdict(make_record(scenario, checks, result, record["error"]))
+        save(path, data)
+        s = data["summary"]
+        print(f"{path.name}: {s['passed']}/{s['scenarios']} passed ({s['pass_rate']:.0%})")
+    return 0
 
 
 def report() -> int:
@@ -228,7 +289,12 @@ def main() -> int:
     parser.add_argument("--tpm", type=int, default=7500, help="Tokens per minute to stay under")
     parser.add_argument("--fresh", action="store_true", help="Start a new results file")
     parser.add_argument("--report", action="store_true", help="Compare saved runs and exit")
+    parser.add_argument(
+        "--rescore", action="store_true", help="Re-run the checks on saved runs, no LLM calls"
+    )
     args = parser.parse_args()
+    if args.rescore:
+        return rescore(Path(args.scenarios))
     return report() if args.report else run(args)
 
 

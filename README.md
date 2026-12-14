@@ -1,6 +1,6 @@
 # Restaurant Recommendations (Zomato + Groq)
 
-An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to match your preferences, then uses an LLM on Groq (default: `openai/gpt-oss-120b`) to rank the best options and explain why each one fits.
+An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to match your preferences, then uses an LLM on Groq (default: `openai/gpt-oss-20b`, chosen from the evaluation results) to rank the best options and explain why each one fits.
 
 Design documents are in [Documents/](Documents/): the [problem statement](Documents/ProblemStatement.md), [architecture](Documents/architecture.md), [implementation plan](Documents/implementation-plan.md) and [edge cases](Documents/edge-case.md).
 
@@ -117,6 +117,21 @@ Run it from the project folder, then open http://localhost:8501. Choose a neighb
 - **Restart after a data rebuild.** The app loads the data once, so restart it after running the build again.
 - **Refreshing the page clears the form and results.**
 
+### 10. Run the evaluation
+
+```powershell
+python evals/run_eval.py --model openai/gpt-oss-20b --effort medium --prompt system_v2
+python evals/run_eval.py --report
+```
+
+The first command runs the 18 scenarios in `evals/scenarios.yaml` through the whole pipeline with the real model, checks each answer automatically, and saves everything to `evals/results/<date>-<prompt>-<model>-<effort>.json`. The second compares the latest saved run for each configuration.
+
+- **It's slow on purpose.** The runner keeps under Groq's free-tier limit of about 8,000 tokens per minute, so a run takes 20–40 minutes. Different models have separate limits, so runs for different models can go at the same time.
+- **Daily limit.** If Groq's daily token limit runs out, the runner waits when Groq says the allowance will be back within 45 minutes; otherwise it saves what it has and stops. Run the same command later (for example the next day) and it carries on from where it stopped. `--fresh` starts over.
+- **Changing a check.** After editing a check in `src/restaurant_recs/evaluation.py`, run `python evals/run_eval.py --rescore` to re-judge every finished run without calling the model again.
+- **One scenario.** `--only mg-road-buffet` runs just that scenario.
+- **Results so far.** See architecture.md §8 for the configurations compared and why `openai/gpt-oss-20b` at `medium` with `system_v2` is the default.
+
 ## Corporate networks
 
 - **Proxy:** `pip`, Hugging Face downloads and the Groq SDK all use the `HTTPS_PROXY` / `https_proxy` environment variable. Set it if your network needs a proxy.
@@ -138,11 +153,12 @@ If the project lives in a OneDrive folder, sync can lock large generated files. 
 │   ├── prompting.py      prompt building (Phase 3)
 │   ├── llm.py            Groq client (Phase 3)
 │   ├── recommender.py    retrieve → LLM → validate → fallback (Phase 3)
+│   ├── evaluation.py     automated checks for the scenario eval (Phase 5)
 │   └── ui/               Streamlit app and display helpers (Phase 4)
 ├── scripts/              one-off scripts (smoke test)
 ├── tests/                pytest tests
 ├── .streamlit/          Streamlit settings (local-only server)
 ├── prompts/              versioned LLM prompts (Phase 3)
-├── evals/                scenario evaluations (Phase 5)
+├── evals/                scenarios, eval runner and saved results (Phase 5)
 └── data/                 raw/ and processed/ data (git-ignored, Phase 1)
 ```

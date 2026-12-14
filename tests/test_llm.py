@@ -103,7 +103,7 @@ def test_successful_call():
     assert response.request_id == "chatcmpl-1"
 
     call = client.calls[0]
-    assert call["model"] == "openai/gpt-oss-120b"
+    assert call["model"] == "openai/gpt-oss-20b"
     assert call["reasoning_effort"] == "medium"
     assert call["include_reasoning"] is False
     assert call["response_format"]["json_schema"]["strict"] is True

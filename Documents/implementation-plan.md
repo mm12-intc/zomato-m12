@@ -258,12 +258,12 @@ flowchart LR
 
 **Tasks**
 
-- [ ] Write `evals/scenarios.yaml` with 15–25 scenarios that cover:
+- [x] Write `evals/scenarios.yaml` with 15–25 scenarios that cover:
   - Several locations, all three budget tiers, popular and rare cuisines.
   - Extras that map to columns ("quick service", "buffet", "delivery").
   - Extras with no column ("family-friendly", "romantic", "good for groups").
   - Strict filters that force relaxation.
-- [ ] Write automated checks for each scenario (`evals/run_eval.py`):
+- [x] Write automated checks for each scenario (`evals/run_eval.py`):
   - Every pick is in the candidate set.
   - Picks respect the budget and minimum rating, unless a relaxation was recorded.
   - The number of picks equals `top_n`.
@@ -271,10 +271,12 @@ flowchart LR
   - Mapped extras: at least half the picks satisfy them, or the caveats explain why not.
   - Unmapped extras with no evidence: a caveat says so.
   - Relaxation scenarios: the relaxation is mentioned.
-- [ ] Record pass rate, average latency and token usage per run in `evals/results/<date>-<prompt>-<model>-<effort>.json`.
-- [ ] Run the evals with `openai/gpt-oss-120b` at `medium` and `low` reasoning effort, and with `openai/gpt-oss-20b` at `medium`. Choose the default: the cheaper or faster setting, unless it loses noticeable quality.
-- [ ] Read 5–10 outputs by eye for tone and usefulness. Revise the prompt as `system_v2.txt` if needed and re-run.
-- [ ] Update `config.py` and `.env.example` with the chosen settings.
+- [x] Record pass rate, average latency and token usage per run in `evals/results/<date>-<prompt>-<model>-<effort>.json`.
+- [x] Run the evals with `openai/gpt-oss-120b` at `medium` and `low` reasoning effort, and with `openai/gpt-oss-20b` at `medium`. Choose the default: the cheaper or faster setting, unless it loses noticeable quality.
+  - *As run:* the free tier's daily token limit per model allowed four runs: v1 on `120b`/`low` and `20b`/`medium`, then v2 on `120b`/`medium` and `20b`/`medium`. Results are in architecture §8.
+- [x] Read 5–10 outputs by eye for tone and usefulness. Revise the prompt as `system_v2.txt` if needed and re-run.
+  - *Done:* `system_v2` adds rules on evidence for extras and on rupees, after v1 claimed qualities the data didn't show.
+- [x] Update `config.py` and `.env.example` with the chosen settings: `openai/gpt-oss-20b`, `medium`, `system_v2`.
 
 **Exit criteria**
 

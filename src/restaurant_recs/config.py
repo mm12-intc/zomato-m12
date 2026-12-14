@@ -25,7 +25,9 @@ class Settings(BaseSettings):
     # LLM (Groq). The key is read from the GROQ_API_KEY environment variable or .env.
     # SecretStr keeps it out of logs and error messages.
     groq_api_key: SecretStr | None = None
-    llm_model: str = "openai/gpt-oss-120b"
+    # Chosen in Phase 5 from the scenario eval (architecture §8): passed more scenarios
+    # than gpt-oss-120b and answered in about half the time.
+    llm_model: str = "openai/gpt-oss-20b"
     llm_reasoning_effort: ReasoningEffort = "medium"
     llm_timeout_seconds: float = Field(60.0, gt=0)
     llm_max_retries: int = Field(2, ge=0, le=5)  # the SDK's own retries on 429 / 5xx
@@ -55,7 +57,7 @@ class Settings(BaseSettings):
     # Paths and prompt
     data_dir: Path = PROJECT_ROOT / "data"
     prompts_dir: Path = PROJECT_ROOT / "prompts"
-    prompt_version: str = "system_v1"
+    prompt_version: str = "system_v2"
 
     @field_validator("groq_api_key", mode="before")
     @classmethod

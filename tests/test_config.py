@@ -13,13 +13,13 @@ def make_settings(**overrides) -> Settings:
 
 def test_defaults_without_env_file():
     s = make_settings()
-    assert s.llm_model == "openai/gpt-oss-120b"
+    assert s.llm_model == "openai/gpt-oss-20b"
     assert s.llm_reasoning_effort == "medium"
     assert (s.budget_low_max, s.budget_medium_max) == (300, 600)
     assert (s.min_candidates, s.top_k_candidates, s.default_top_n) == (8, 20, 5)
     assert s.data_dir == PROJECT_ROOT / "data"
     assert s.processed_dir == PROJECT_ROOT / "data" / "processed"
-    assert s.system_prompt_path == PROJECT_ROOT / "prompts" / "system_v1.txt"
+    assert s.system_prompt_path == PROJECT_ROOT / "prompts" / "system_v2.txt"
 
 
 def test_env_vars_override_defaults(monkeypatch):

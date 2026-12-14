@@ -1,0 +1,2655 @@
+{
+  "config": {
+    "model": "openai/gpt-oss-20b",
+    "reasoning_effort": "medium",
+    "prompt_version": "system_v2",
+    "max_completion_tokens": 4000,
+    "prompt_char_budget": 12000,
+    "scenarios_file": "scenarios.yaml",
+    "started": "2026-12-14 12:17:05"
+  },
+  "complete": true,
+  "scenarios": [
+    {
+      "id": "indiranagar-italian-family",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "quick service: 1/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from medium to low or medium or high"
+      ],
+      "candidate_count": 27,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 4987,
+      "usage": {
+        "prompt_tokens": 4157,
+        "completion_tokens": 3885,
+        "reasoning_tokens": 3337
+      },
+      "summary": "These five Italian restaurants in Indiranagar span low to medium budgets while maintaining high ratings. Onesta stands out with explicit quick‑delivery evidence, while others offer family‑friendly vibes inferred from ambience and menu. Together they provide a balanced mix of quality, speed, and suitability for family dining.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "fcedaa2a98",
+          "name": "Onesta",
+          "location": "Indiranagar",
+          "rating": 4.3,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Onesta serves classic Italian pizza and desserts for ₹600 for two, staying well within the relaxed budget, and boasts a solid 4.3 rating from 4,709 votes. A review notes the delivery was prompt, indicating quick service. The café‑style ambience with pizza and tiramisu makes it a suitable choice for families.",
+          "caveats": "No review explicitly states it is family‑friendly; inference based on menu and setting."
+        },
+        {
+          "rank": 2,
+          "id": "2f4b4627b7",
+          "name": "The Pizza Bakery",
+          "location": "Indiranagar",
+          "rating": 4.8,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "The Pizza Bakery offers Italian pizza at ₹1,200 for two with an excellent 4.8 rating from 1,785 votes. A reviewer describes it as a “nice cute place” on 12th Main, suggesting a family‑friendly environment. The availability of online ordering hints at efficient service.",
+          "caveats": "No specific comment on service speed; inference from online ordering."
+        },
+        {
+          "rank": 3,
+          "id": "8ed1c71fb0",
+          "name": "Smoke House Deli",
+          "location": "Indiranagar",
+          "rating": 4.6,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "Smoke House Deli provides European and Italian dishes for ₹1,600 for two, holding a 4.6 rating from 5,448 votes. A review highlights friendly staff and a pleasant ambience, implying a welcoming setting for families. The dine‑out option and quick ordering through the website suggest reasonable service speed.",
+          "caveats": "No explicit mention of quick service; inference from quick ordering."
+        },
+        {
+          "rank": 4,
+          "id": "02bedea557",
+          "name": "Pasta Street",
+          "location": "Indiranagar",
+          "rating": 4.5,
+          "cost_for_two": 1300,
+          "source": "llm",
+          "explanation": "Pasta Street offers Italian staples for ₹1,300 for two, with a 4.5 rating from 1,673 votes. Reviewers note the pleasant ambience and decent service, indicating a comfortable dining experience. Its casual dining setting can accommodate family groups.",
+          "caveats": "No direct evidence of quick service; inferred from overall positive service remarks."
+        },
+        {
+          "rank": 5,
+          "id": "ba0f2cd0fc",
+          "name": "Glen's Bakehouse",
+          "location": "Indiranagar",
+          "rating": 4.3,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Glen's Bakehouse provides Italian pizzas and desserts for ₹600 for two, backed by a 4.3 rating from 5,352 votes. Reviews praise the pleasant staff and responsive service, suggesting efficient handling. The café/bakery setting is conducive to family‑friendly visits.",
+          "caveats": "No specific comment on service speed; inference from staff responsiveness."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "koramangala-delivery-two-cuisines",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "delivery: 5/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 14,
+      "candidates_sent": 14,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3123,
+      "usage": {
+        "prompt_tokens": 3617,
+        "completion_tokens": 2344,
+        "reasoning_tokens": 1848
+      },
+      "summary": "These five restaurants mix North Indian and Chinese options, all priced at ₹300 or less and offering home delivery via online order. They span the highest ratings in the candidate set, providing both variety and reliability. The top pick, Karahi Kitchen, delivers the best overall rating and dependable delivery experience.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "cc20d3c9bb",
+          "name": "Karahi Kitchen",
+          "location": "Koramangala 5th Block",
+          "rating": 4.1,
+          "cost_for_two": 300,
+          "source": "llm",
+          "explanation": "Karahi Kitchen offers a high‑rated Chinese option at ₹300 for two, well within your budget. Reviews highlight good packing and hot food, indicating reliable home delivery. With a 4.1 rating and 168 votes, it’s a trustworthy choice.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "a7a4d755cb",
+          "name": "Momo Hut",
+          "location": "Koramangala 5th Block",
+          "rating": 4.0,
+          "cost_for_two": 250,
+          "source": "llm",
+          "explanation": "Momo Hut delivers popular Chinese momos and noodles for ₹250, staying comfortably under ₹300. Its 4.0 rating from 685 votes signals consistent quality, and the restaurant supports online ordering for home delivery. Reviews praise the food and quick service, fitting the budget and delivery need.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "c079265280",
+          "name": "Juice Junction",
+          "location": "Koramangala 5th Block",
+          "rating": 4.0,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "Juice Junction offers Chinese noodles for ₹200 and boasts a 4.0 rating from 139 votes, making it an economical, delivery‑capable option. The listing confirms delivery service, and the price is well below your limit. While the focus is on drinks, the Chinese menu item satisfies the cuisine requirement.",
+          "caveats": "No specific review mentions the quality of the Chinese dish."
+        },
+        {
+          "rank": 4,
+          "id": "720aa0d89b",
+          "name": "Paratha Plaza",
+          "location": "Koramangala 5th Block",
+          "rating": 3.9,
+          "cost_for_two": 250,
+          "source": "llm",
+          "explanation": "Paratha Plaza serves North Indian parathas for ₹250, meeting the budget and cuisine constraints. It holds a 3.9 rating from 41 votes, and online ordering enables home delivery. Reviews praise the paratha quality, supporting its suitability for a quick, home‑delivered North Indian meal.",
+          "caveats": "Limited reviews; no explicit delivery experience mentioned."
+        },
+        {
+          "rank": 5,
+          "id": "630c3c6865",
+          "name": "Momo Blues",
+          "location": "Koramangala 5th Block",
+          "rating": 3.9,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "Momo Blues offers Chinese momos and noodles for ₹200, comfortably under ₹300. With a 3.9 rating from 28 votes, it’s a budget‑friendly option that supports online ordering for home delivery. It provides a quick, affordable Chinese experience.",
+          "caveats": "Few reviews; no explicit mention of delivery speed."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "jayanagar-breakfast",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 9,
+      "candidates_sent": 9,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3594,
+      "usage": {
+        "prompt_tokens": 3530,
+        "completion_tokens": 2743,
+        "reasoning_tokens": 2098
+      },
+      "summary": "These five Jayanagar spots combine high ratings, affordable prices, and classic South Indian breakfast dishes. Bengaluru Cafe and Mane Holige stand out for their popularity and variety, while Brahmin Tiffins & Coffee, Mysuru Coffee Thindi, and Davangere Benna Dose Hotel offer quick, budget‑friendly options. Note that some places lack seating or explicit family‑friendly evidence, so you may want to check availability before visiting.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "a95afd112a",
+          "name": "Bengaluru Cafe",
+          "location": "Jayanagar",
+          "rating": 4.5,
+          "cost_for_two": 150,
+          "source": "llm",
+          "explanation": "With a 4.5 rating and 135 votes, Bengaluru Cafe offers a classic South Indian breakfast menu such as Masala Dosa, Idli, and Benne Masala Dosa for only ₹150. Reviews highlight crispy, hot dosas and the venue’s popularity among locals, making it a reliable family‑friendly spot. Its quick‑bites type suggests efficient service for a morning meal.",
+          "caveats": "No reviews explicitly confirm family‑friendly seating."
+        },
+        {
+          "rank": 2,
+          "id": "20948171df",
+          "name": "Mane Holige",
+          "location": "Jayanagar",
+          "rating": 4.3,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "Mane Holige’s 4.3 rating and 142 votes combine with a cost of ₹200 for two to offer freshly made, ghee‑rich holiges that reviews praise as ‘finger‑licking’ and ‘value for money.’ The shop is known for its sweet treats, making it an appealing option if you’re looking for a sweet breakfast for the family. However, it is listed as a sweet shop with no seating, which could limit family comfort.",
+          "caveats": "No seating available; may not be ideal for a family breakfast."
+        },
+        {
+          "rank": 3,
+          "id": "dfa1b8dee7",
+          "name": "Brahmin Tiffins & Coffee",
+          "location": "Jayanagar",
+          "rating": 4.2,
+          "cost_for_two": 100,
+          "source": "llm",
+          "explanation": "Brahmin Tiffins & Coffee holds a solid 4.2 rating from 424 votes and charges only ₹100 for two, serving staple breakfast items like Idli, Masala Dosa and Filter Coffee. Reviews describe ample seating and a nostalgic ambience, making it comfortable for families. Its quick‑bites nature means food arrives promptly, suitable for a quick family breakfast.",
+          "caveats": "No explicit mention of being family‑friendly, but seating is available."
+        },
+        {
+          "rank": 4,
+          "id": "b7f2ff7bb5",
+          "name": "Mysuru Coffee Thindi",
+          "location": "Jayanagar",
+          "rating": 4.1,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "Mysuru Coffee Thindi rates 4.1 from 312 votes and offers a breakfast spread including Idli, Vada, and Masala Dosa for ₹200. Positive reviews applaud its excellent breakfast and strong coffee, and self‑service indicates quick turnover. This makes it a practical choice for a quick family breakfast, though seating details are not provided.",
+          "caveats": "No seating info available."
+        },
+        {
+          "rank": 5,
+          "id": "81bd6324d1",
+          "name": "Davangere Benna Dose Hotel",
+          "location": "Jayanagar",
+          "rating": 4.1,
+          "cost_for_two": 100,
+          "source": "llm",
+          "explanation": "Davangere Benna Dose Hotel has a 4.1 rating from 92 votes and serves authentic Benne Dosa and coffee for ₹100. Reviews label it as a favourite for breakfast, noting its crisp, aromatic dosas. It’s ideal for a quick family breakfast, but the listing indicates only delivery, so seating is not confirmed.",
+          "caveats": "Only delivery; seating not confirmed."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "whitefield-drinks-group",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "drinks: 5/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 10,
+      "candidates_sent": 10,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 5357,
+      "usage": {
+        "prompt_tokens": 3192,
+        "completion_tokens": 1816,
+        "reasoning_tokens": 1227
+      },
+      "summary": "Biergarten leads with the best rating and drink selection for groups, followed by The Pallet, Red Rhino, The Biere Club, and The Creek – The Den, each offering a robust drinks menu and suitable for group outings while meeting the high budget and Continental cuisine preference.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "600490c922",
+          "name": "Biergarten",
+          "location": "Whitefield",
+          "rating": 4.7,
+          "cost_for_two": 2400,
+          "source": "llm",
+          "explanation": "Biergarten tops the list with a 4.7 rating and ₹2,400 cost, comfortably over your ₹600 budget. Its Microbrewery/Pub type and top dishes like Craft Beer and Wheat Beer show a strong drinks menu ideal for a group. The reviews mention large seating and great beer selection, fitting the user’s desire for good drinks.",
+          "caveats": "No review explicitly mentions outdoor seating, but the venue is spacious enough for group gatherings."
+        },
+        {
+          "rank": 2,
+          "id": "8012b7b59e",
+          "name": "The Pallet",
+          "location": "Whitefield",
+          "rating": 4.5,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "The Pallet offers a 4.5 rating at ₹1,600 and also serves craft beer, wine, and a variety of cocktails, making it a solid choice for group drinks. Being a Microbrewery/Pub, it naturally caters to social groups, and reviewers praise its large seating area and lively atmosphere. The cost and rating meet the high budget requirement.",
+          "caveats": "No explicit mention of quiet dining, but the venue’s lively ambience is suitable for group settings."
+        },
+        {
+          "rank": 3,
+          "id": "64d5ffb267",
+          "name": "Red Rhino",
+          "location": "Whitefield",
+          "rating": 4.4,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "Red Rhino scores 4.4 and costs ₹1,700, fitting the high budget. Its listing includes Drinks & nightlife and it offers beer, margarita, and Long Island Iced Tea, indicating a good drinks selection for groups. The reviews highlight a spacious layout and a variety of beverage options.",
+          "caveats": "The venue’s reviews do not mention outdoor seating or quiet environment."
+        },
+        {
+          "rank": 4,
+          "id": "160e0311d4",
+          "name": "The Biere Club",
+          "location": "Whitefield",
+          "rating": 4.3,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "The Biere Club, at ₹1,700, has a 4.3 rating and offers wheat beer, craft beer, and a selection of cocktails, providing a decent drinks menu for a group. As a Pub/Microbrewery, it’s designed for social gatherings, and reviewers note a spacious outdoor seating area and smooth service.",
+          "caveats": "No review cites it as particularly quiet or romantic, but it suits group drinking."
+        },
+        {
+          "rank": 5,
+          "id": "2d52a44de4",
+          "name": "The Creek - The Den Bengaluru",
+          "location": "Whitefield",
+          "rating": 4.4,
+          "cost_for_two": 2000,
+          "source": "llm",
+          "explanation": "The Creek – The Den scores 4.4 at ₹2,000, meeting the high budget. It lists cocktails among its top dishes and reviews praise its “superb value for money dinner buffet” style, suggesting a generous drink menu for groups. The casual dining setting is conducive to group visits.",
+          "caveats": "No mention of outdoor seating or being quiet, but the venue’s size supports group gatherings."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "kengeri-japanese-romantic",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from high to medium or high",
+        "Lowered minimum rating from 4.5 to 4.0",
+        "Widened the search from Kengeri to nearby places in Zomato's Kalyan Nagar area",
+        "Dropped the cuisine filter (Japanese); places serving it are still ranked higher"
+      ],
+      "candidate_count": 99,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3366,
+      "usage": {
+        "prompt_tokens": 4185,
+        "completion_tokens": 2245,
+        "reasoning_tokens": 1643
+      },
+      "summary": "The top recommendation is Teburu, the sole Japanese venue, followed by high‑rated non‑Japanese options that fit the relaxed budget. All selected restaurants have solid ratings above the lowered 4.0 threshold, though none provide explicit evidence of a romantic ambience. These picks balance cuisine preference, price, and quality within the relaxed constraints.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "42ce2eabc5",
+          "name": "Teburu",
+          "location": "Kalyan Nagar",
+          "rating": 4.4,
+          "cost_for_two": 800,
+          "source": "llm",
+          "explanation": "Teburu offers authentic Japanese dishes such as sushi and maki rolls at a moderate cost of ₹800 for two, meeting the relaxed medium/high budget. With a 4.4 rating from 214 votes, it provides a cool ambience and friendly staff, though the review notes a smoking zone which may affect the setting. It ranks first as the only Japanese option available in the list.",
+          "caveats": "No review or listing indicates a romantic setting."
+        },
+        {
+          "rank": 2,
+          "id": "cfee43876b",
+          "name": "AB's - Absolute Barbecues",
+          "location": "Kalyan Nagar",
+          "rating": 4.7,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "AB’s – Absolute Barbecues boasts a top rating of 4.7 from 1697 votes, well above the 4.0 relaxed threshold, and a cost of ₹1400 for two which satisfies the budget requirement. The “Casual Dining” and “Buffet” types suggest a relaxed, family‑friendly environment, but the review mentions slow service. It’s the highest‑rated non‑Japanese choice after the Japanese option.",
+          "caveats": "No review or listing indicates a romantic setting."
+        },
+        {
+          "rank": 3,
+          "id": "9ef015e0f7",
+          "name": "Zamindar",
+          "location": "Kalyan Nagar",
+          "rating": 4.6,
+          "cost_for_two": 800,
+          "source": "llm",
+          "explanation": "Zamindar delivers a 4.6 rating from 376 votes and offers classic Mughlai dishes for ₹800, comfortably within the relaxed budget range. The second‑floor seating arrangement hints at a quieter dining space, though reviews don’t comment on romance. It’s a solid choice for quality food after the top two picks.",
+          "caveats": "No review or listing indicates a romantic setting."
+        },
+        {
+          "rank": 4,
+          "id": "60e40fe20a",
+          "name": "OKI",
+          "location": "Kammanahalli",
+          "rating": 4.5,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "OKI receives a 4.5 rating from 435 votes and serves a diverse Asian menu for ₹1200, aligning with the medium/high budget. The restaurant’s “Casual Dining” type and review describing it as a “Wonderful place for a casual get together” imply a comfortable setting, yet nothing explicitly romantic. It ranks as a reliable mid‑tier option.",
+          "caveats": "No review or listing indicates a romantic setting."
+        },
+        {
+          "rank": 5,
+          "id": "44ad207dee",
+          "name": "Avista Cafe Pizzeria",
+          "location": "Hennur",
+          "rating": 4.5,
+          "cost_for_two": 650,
+          "source": "llm",
+          "explanation": "Avista Cafe Pizzeria has a 4.5 rating from 506 votes and offers Italian cuisine at ₹650, meeting the relaxed budget. The “Cafe” type and review praising friendly service suggest a pleasant atmosphere, but no mention of romance is found. It serves as a lower‑cost alternative after the higher‑priced picks.",
+          "caveats": "No review or listing indicates a romantic setting."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "btm-desserts-coffee",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "cafe: 1/5; dessert: 5/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 10,
+      "candidates_sent": 10,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2526,
+      "usage": {
+        "prompt_tokens": 3708,
+        "completion_tokens": 1800,
+        "reasoning_tokens": 1341
+      },
+      "summary": "The top recommendation is XO Belgian Waffle for its excellent dessert and coffee selection, followed by highly rated, affordable dessert spots that excel in sweet offerings but lack coffee availability.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "e0189d16f7",
+          "name": "XO Belgian Waffle",
+          "location": "BTM",
+          "rating": 4.5,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "XO Belgian Waffle sits at the top with a 4.5‑star rating and 583 votes, offering a wide range of dessert‑type waffles and a coffee menu. At ₹400 for two, it is affordable for BTM and reviewers praise both the waffles and the coffee. It satisfies the user’s request for desserts and coffee with concrete menu items.",
+          "caveats": "None"
+        },
+        {
+          "rank": 2,
+          "id": "1c4fb24d57",
+          "name": "eat.fit",
+          "location": "BTM",
+          "rating": 4.5,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "eat.fit matches the user’s dessert preference and has a strong 4.5 rating backed by 1,238 votes. The place is cheap at ₹500 for two and many reviews commend the sweet treats. Although it has a dessert listing, no coffee is mentioned in the data.",
+          "caveats": "No coffee evidence"
+        },
+        {
+          "rank": 3,
+          "id": "70a681dac8",
+          "name": "Choco Cheese",
+          "location": "BTM",
+          "rating": 4.4,
+          "cost_for_two": 300,
+          "source": "llm",
+          "explanation": "Choco Cheese offers a 4.4 rating with 63 votes and is a very budget‑friendly option at ₹300 for two. The dessert‑and‑beverages focus is evident in its top dishes list, though coffee is absent from the menu. It still delivers high customer satisfaction for waffles and shakes.",
+          "caveats": "No coffee evidence"
+        },
+        {
+          "rank": 4,
+          "id": "128a836e7b",
+          "name": "Amma's Pastries",
+          "location": "BTM",
+          "rating": 4.2,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "Amma's Pastries holds a solid 4.2 rating with 434 votes and a price of ₹400 for two. Its dessert‑centric menu includes a range of pastries and cakes, and reviews highlight consistent quality. Coffee is not listed in the top dishes or reviews.",
+          "caveats": "No coffee evidence"
+        },
+        {
+          "rank": 5,
+          "id": "e549fd98f4",
+          "name": "CakeZone",
+          "location": "BTM",
+          "rating": 4.1,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "CakeZone boasts a 4.1 rating from 342 votes and costs ₹500 for two. It offers a variety of bakery and dessert items, with reviewers praising its cupcakes and chocolate treats. Coffee is not mentioned in the provided data.",
+          "caveats": "No coffee evidence"
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "hsr-biryani-quick-delivery",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "delivery: 5/5; quick service: 4/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from low to low or medium"
+      ],
+      "candidate_count": 21,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3947,
+      "usage": {
+        "prompt_tokens": 3953,
+        "completion_tokens": 3072,
+        "reasoning_tokens": 2613
+      },
+      "summary": "The top five recommendations balance high ratings and vote counts with Biryani options within the relaxed budget. Aligarh House leads with the best rating, while Noon’s and Hotel Salam provide excellent value at lower costs. Charcoal Eats and Mandya Gowdru Donne Biriyani round out the list, the latter offering confirmed quick service.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "dd0f0ba1c0",
+          "name": "Aligarh House",
+          "location": "HSR",
+          "rating": 4.4,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "Aligarh House offers a highly rated (4.4/568) Biryani experience at ₹400 for two and supports delivery. Though reviews focus on quantity and taste, the restaurant’s high rating and substantial vote count suggest reliable quality.",
+          "caveats": "No review mentions quick delivery."
+        },
+        {
+          "rank": 2,
+          "id": "a0af14594d",
+          "name": "Noon's",
+          "location": "HSR",
+          "rating": 4.2,
+          "cost_for_two": 300,
+          "source": "llm",
+          "explanation": "Noon's serves authentic Hyderabadi Biryani with a 4.2 rating (166 votes) at ₹300 for two, well within the relaxed medium budget. The listing lists it as a quick bite and the positive review highlights the home‑made flavor.",
+          "caveats": "No review explicitly states delivery speed."
+        },
+        {
+          "rank": 3,
+          "id": "44403733a5",
+          "name": "Hotel Salam",
+          "location": "HSR",
+          "rating": 4.1,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "Hotel Salam delivers Biryani and other North Indian dishes, scoring 4.1 (130 votes) for ₹400 for two. It is classified as a quick bite and offers delivery, matching the user’s cuisine and budget preferences.",
+          "caveats": "No review mentions quick delivery."
+        },
+        {
+          "rank": 4,
+          "id": "fcc66faab7",
+          "name": "Charcoal Eats",
+          "location": "HSR",
+          "rating": 4.0,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "Charcoal Eats provides Hyderabadi Chicken Biryani, rated 4.0 (55 votes) for ₹500 for two. As a quick‑bite outlet it supports delivery, fitting the Biryani craving within the relaxed budget.",
+          "caveats": "No review specifies delivery speed."
+        },
+        {
+          "rank": 5,
+          "id": "78cb121d4d",
+          "name": "Mandya Gowdru Donne Biriyani",
+          "location": "HSR",
+          "rating": 3.8,
+          "cost_for_two": 350,
+          "source": "llm",
+          "explanation": "Mandya Gowdru Donne Biriyani offers Biryani for ₹350 for two, with a 3.8 rating (283 votes). A review explicitly notes the service is super fast, indicating quick delivery suitability.",
+          "caveats": "Quick delivery is supported and confirmed by a review."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "mg-road-buffet",
+      "passed": false,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": false,
+          "detail": "3 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "buffet: 3/3"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 12,
+      "candidates_sent": 12,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2808,
+      "usage": {
+        "prompt_tokens": 3509,
+        "completion_tokens": 1929,
+        "reasoning_tokens": 1523
+      },
+      "summary": "All three recommendable restaurants meet the North Indian, high‑budget, and buffet criteria. Ebony leads with the highest votes and moderate price, followed by Le Jardin with a fine‑dining experience, and Monsoon offering a budget‑friendly option. These are the best available choices from the given list.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "66aaae2c4f",
+          "name": "Ebony",
+          "location": "MG Road",
+          "rating": 4.3,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Ebony boasts a 4.3‑star rating from 3152 reviews and costs ₹1,500 for two, comfortably above your ₹600 budget. It offers North Indian staples like the Kebab Platter and lists a buffet on Zomato, confirmed by a review that notes a “buffet price” and the restaurant’s “listings” include “Buffet.” No other requested quality is explicitly mentioned in the data.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "c088301223",
+          "name": "Le Jardin - The Oberoi",
+          "location": "MG Road",
+          "rating": 4.3,
+          "cost_for_two": 3000,
+          "source": "llm",
+          "explanation": "Le Jardin is a fine‑dining spot with a 4.3‑star rating (701 votes) and a cost of ₹3,000 for two. The menu features North Indian favorites such as Mutton Biryani and is listed as a buffet, backed by a review that praises its “breakfast buffet.” No further evidence of other qualities.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "c2c9094c90",
+          "name": "Monsoon - The Park Bangalore",
+          "location": "MG Road",
+          "rating": 4.1,
+          "cost_for_two": 3000,
+          "source": "llm",
+          "explanation": "Monsoon delivers a 4.1‑star rating (274 votes) at ₹3,000 for two, satisfying the high‑budget requirement. Its North Indian Biryani is highlighted, and the restaurant lists a buffet, though reviews only mention “nice ambiance and great food.” No confirmation of buffet quality is in the snippets.",
+          "caveats": "No review mentions buffet quality."
+        },
+        {
+          "rank": 4,
+          "id": "570b3faebc",
+          "name": "The 13th Floor",
+          "location": "MG Road",
+          "rating": 4.4,
+          "cost_for_two": 1700,
+          "source": "fallback",
+          "explanation": "Rated 4.4 from 4,616 votes, ₹1,700 for two, serves Asian, North Indian and Thai. Takes table bookings.",
+          "caveats": null
+        },
+        {
+          "rank": 5,
+          "id": "ef6d016dad",
+          "name": "SkyDeck By Sherlock's",
+          "location": "MG Road",
+          "rating": 4.2,
+          "cost_for_two": 1500,
+          "source": "fallback",
+          "explanation": "Rated 4.2 from 1,476 votes, ₹1,500 for two, serves Continental, Chinese and Finger Food. Takes table bookings.",
+          "caveats": null
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "church-street-pub-music",
+      "passed": false,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": false,
+          "detail": "Oh! Calcutta (4)"
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "drinks: 5/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 17,
+      "candidates_sent": 17,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3560,
+      "usage": {
+        "prompt_tokens": 3654,
+        "completion_tokens": 2800,
+        "reasoning_tokens": 2214
+      },
+      "summary": "The top picks are all high‑rated pubs or lounge‑bars on Church Street, ranging from ₹1,100 to ₹1,700 for two.  They all provide a group‑friendly atmosphere, though none have confirmed live‑music evidence.  The list balances rating, cost, and group‑friendly reviews to match the user’s preference for a pub setting.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "38aac7aee7",
+          "name": "Oh! Calcutta",
+          "location": "Church Street",
+          "rating": 4.5,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "Oh! Calcutta sits on Church Street and scores a 4.5/5 rating from 1,142 votes.  It is listed as a Pub & Bar and its reviews praise a pleasant ambience and great food, making it a solid spot for a group gathering.  The cost for two is ₹1,200, which is reasonable for a high‑rated pub experience.",
+          "caveats": "No reviews mention live music; only that the ambience is good for friends."
+        },
+        {
+          "rank": 2,
+          "id": "f34cc51cae",
+          "name": "Mainland China",
+          "location": "Church Street",
+          "rating": 4.5,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "Mainland China is another 4.5‑star Pub & Bar with 1,431 votes.  Reviews note courteous staff and a lively atmosphere, suitable for a group outing.  The cost for two is ₹1,700, slightly higher but still within a typical range for a Church Street pub.",
+          "caveats": "No evidence of live music in the reviews."
+        },
+        {
+          "rank": 3,
+          "id": "1ca1b00a01",
+          "name": "Russh Gastropub",
+          "location": "Church Street",
+          "rating": 4.2,
+          "cost_for_two": 1100,
+          "source": "llm",
+          "explanation": "Russh Gastropub boasts a 4.2 rating from 1,359 votes and is explicitly marked as a Pub.  Patrons highlight fun with friends and a happy‑hour drink deal, indicating a group‑friendly vibe.  It offers a cost of ₹1,100 for two, making it one of the more affordable options.",
+          "caveats": "No reviews mention live music; the pub is suitable for groups."
+        },
+        {
+          "rank": 4,
+          "id": "6ea574ee41",
+          "name": "Hoppipola",
+          "location": "Church Street",
+          "rating": 4.3,
+          "cost_for_two": 1300,
+          "source": "llm",
+          "explanation": "Hoppipola, while classified as a Lounge with nightlife, has a 4.3 rating and 1,773 votes.  Reviewers describe it as a good spot to hang out with friends, implying a comfortable group setting.  The cost for two is ₹1,300, fitting a moderate budget.",
+          "caveats": "It is a lounge, not a pub; no live music evidence."
+        },
+        {
+          "rank": 5,
+          "id": "51dbde4022",
+          "name": "Easy Tiger",
+          "location": "Church Street",
+          "rating": 4.3,
+          "cost_for_two": 1100,
+          "source": "llm",
+          "explanation": "Easy Tiger is a Pub & Bar rated 4.3/5 with 2,319 votes.  The reviews note a lively ambience and a variety of drinks, suitable for group gatherings.  The price for two is ₹1,100, making it budget‑friendly for a pub visit.",
+          "caveats": "A negative review mentions food quality issues, but the overall rating remains high."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "malleshwaram-vegetarian",
+      "passed": false,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": false,
+          "detail": "no evidence, no caveat: CTR, Veena Stores, New Krishna Bhavan"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 16,
+      "candidates_sent": 16,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2509,
+      "usage": {
+        "prompt_tokens": 4255,
+        "completion_tokens": 1822,
+        "reasoning_tokens": 1363
+      },
+      "summary": "The five recommended spots—CTR, Veena Stores, Malleshwaram Dosa Corner, MTR, and New Krishna Bhavan—are all pure‑vegetarian South Indian restaurants in Malleshwaram, rated above 4.0 and costing no more than ₹300 for two. They offer a blend of classic dishes, quick service, and affordability to satisfy the user’s preferences.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "87e8e99313",
+          "name": "CTR",
+          "location": "Malleshwaram",
+          "rating": 4.8,
+          "cost_for_two": 150,
+          "source": "llm",
+          "explanation": "CTR boasts a 4.8 rating and only ₹150 for two, with reviews praising the buttery Benne Masala Dosa and fast service. It is a pure‑vegetarian quick‑bite spot, matching the user’s low budget and vegetarian requirement.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "6420182c38",
+          "name": "Veena Stores",
+          "location": "Malleshwaram",
+          "rating": 4.5,
+          "cost_for_two": 150,
+          "source": "llm",
+          "explanation": "Veena Stores earns 4.5 stars at ₹150 for two, with consistent praise for its hot Idli and Vada and a quick service vibe. All dishes are vegetarian, keeping it within the pure‑veg preference.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "3640251c7f",
+          "name": "Malleshwaram Dosa Corner",
+          "location": "Malleshwaram",
+          "rating": 4.4,
+          "cost_for_two": 120,
+          "source": "llm",
+          "explanation": "Malleshwaram Dosa Corner scores 4.4 and costs just ₹120, known for crisp Benne Masala Dosa and a friendly, quick‑service atmosphere. Reviews highlight its affordability and vegetarian menu.",
+          "caveats": "One review mentioned a recent decline in quality, but the overall rating remains high."
+        },
+        {
+          "rank": 4,
+          "id": "15de6b1281",
+          "name": "Mavalli Tiffin Room (MTR)",
+          "location": "Malleshwaram",
+          "rating": 4.3,
+          "cost_for_two": 300,
+          "source": "llm",
+          "explanation": "MTR offers a 4.3 rating at the top budget limit of ₹300, featuring classic South Indian staples like Masala Dosa and Pongal. It is a pure‑vegetarian eatery with a long‑standing reputation for quality.",
+          "caveats": "Some reviews note slow service and it can feel a bit pricey for the menu."
+        },
+        {
+          "rank": 5,
+          "id": "77c109942c",
+          "name": "New Krishna Bhavan",
+          "location": "Malleshwaram",
+          "rating": 4.2,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "New Krishna Bhavan has a solid 4.2 rating and a ₹200 price point, celebrated for its green masala Idli and quick service. The menu is entirely vegetarian and fits the budget.",
+          "caveats": null
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "electronic-city-team-lunch",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "table booking: 3/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 75,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3305,
+      "usage": {
+        "prompt_tokens": 3974,
+        "completion_tokens": 2509,
+        "reasoning_tokens": 1932
+      },
+      "summary": "These five options provide North Indian cuisine within your ₹301–600 budget and meet the 3.5+ rating requirement. Three venues accept table bookings for a convenient team lunch, while the other two offer higher ratings and votes but lack booking capability. All are suitable for a casual group meal within the specified price range.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "298c325660",
+          "name": "New Punjabi Food Corner",
+          "location": "Electronic City",
+          "rating": 4.0,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "New Punjabi Food Corner offers a solid North Indian spread including Butter Chicken and Ghee Rice, with a 4.0‑star rating based on 960 votes. The cost ₹500 for two keeps it comfortably within your budget, and the restaurant accepts table bookings, ideal for a team lunch. Reviews highlight good taste and adequate portions for a group setting.",
+          "caveats": "No specific review mentions group friendliness beyond the overall rating."
+        },
+        {
+          "rank": 2,
+          "id": "5e9e8074b8",
+          "name": "Akkad Bakkad",
+          "location": "Electronic City",
+          "rating": 3.9,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Akkad Bakkad provides North Indian and Chinese options, with a 3.9‑star rating from 72 votes. The ₹600 cost is at the upper limit of your range, but it still falls within your budget and supports table reservations. Top dishes include Bhuna Chicken and Mutton Biryani, suitable for a casual team meal.",
+          "caveats": "No review evidence about quick service or group friendliness."
+        },
+        {
+          "rank": 3,
+          "id": "f5181b5a34",
+          "name": "Salted Chilli",
+          "location": "Electronic City",
+          "rating": 3.7,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Salted Chilli scores 3.7 stars from 50 votes, offering North Indian dishes like Biryani and Chicken Curry for ₹600. The venue accepts table bookings, making it convenient for a team lunch. The reviews praise quantity and quality, though service speed isn’t mentioned.",
+          "caveats": "No specific mention of quick service or group suitability."
+        },
+        {
+          "rank": 4,
+          "id": "7ab635a561",
+          "name": "BOX8- Desi Meals",
+          "location": "Electronic City",
+          "rating": 4.2,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "BOX8- Desi Meals has a high 4.2‑star rating with 564 votes and offers North Indian favorites such as Butter Chicken and Dal Makhani for ₹500. While it doesn't support table bookings, it’s well‑rated and can accommodate a team lunch by phone if needed. Reviews highlight delicious flavors and good portion sizes.",
+          "caveats": "No table booking available; may require phone reservation."
+        },
+        {
+          "rank": 5,
+          "id": "2a5f5687a8",
+          "name": "Faasos",
+          "location": "Electronic City",
+          "rating": 4.0,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "Faasos offers North Indian and Biryani dishes, rating 4.0 from 506 votes at ₹500 for two. The Quick Bites type and absence of table booking could be a limitation for a formal team lunch, but the high rating and popular wraps make it a solid fallback. Reviews mention tasty wraps, suitable for a quick group bite.",
+          "caveats": "No table booking available; may not suit formal team lunch reservations."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "marathahalli-cafe-work",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "cafe: 5/5"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from medium to low or medium or high",
+        "Lowered minimum rating from 4.0 to 3.5"
+      ],
+      "candidate_count": 11,
+      "candidates_sent": 11,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2672,
+      "usage": {
+        "prompt_tokens": 3643,
+        "completion_tokens": 1942,
+        "reasoning_tokens": 1335
+      },
+      "summary": "The top pick, Onesta, offers the highest rating and a solid cafe experience within budget, though coffee evidence is missing. Biggies Burger ‘n’ More follows with a good rating and clear coffee mention, suitable for a relaxed work session. Cafe Coffee Day provides a reliable coffee experience, albeit at a higher price and slightly lower rating. Tim Cafe and Black Rock Cafe round out the list with budget options and hints at a quiet setting, but they lack definitive coffee or quiet reviews.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "a57433f98c",
+          "name": "Onesta",
+          "location": "Marathahalli",
+          "rating": 4.6,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Onesta tops the list with a 4.6 rating and a cost of ₹600 for two, fitting the original medium budget. It’s classified as a Cafe and offers a range of desserts and pizzas that could pair well with a cup of coffee, though the reviews do not explicitly mention coffee. The high rating and varied menu make it a strong contender for a relaxed working spot.",
+          "caveats": "No review confirms the presence of coffee or a quiet environment."
+        },
+        {
+          "rank": 2,
+          "id": "7adef39e90",
+          "name": "Biggies Burger 'n' More",
+          "location": "Marathahalli",
+          "rating": 4.1,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "Biggies Burger ‘n’ More has a 4.1 rating and falls comfortably within the relaxed medium budget at ₹400 for two. Review snippets highlight a “cold coffee” that was good, and the cafe’s atmosphere is described as nice and cool, suggesting a potential quiet corner for work. The strong rating and affordable price make it a solid pick.",
+          "caveats": "No explicit mention of a quiet work-friendly setting."
+        },
+        {
+          "rank": 3,
+          "id": "6856507bc5",
+          "name": "Cafe Coffee Day",
+          "location": "Marathahalli",
+          "rating": 3.6,
+          "cost_for_two": 650,
+          "source": "llm",
+          "explanation": "Cafe Coffee Day scores a 3.6 rating and offers the quintessential coffee experience, with reviews praising its coffee and late‑night service. Though its cost of ₹650 exceeds the original medium range, the budget relaxation allows it. It’s a well‑known coffee chain that could serve as a reliable work spot.",
+          "caveats": "The rating is lower than the user’s preferred 4.0, and there’s no evidence of a quiet ambience."
+        },
+        {
+          "rank": 4,
+          "id": "ea662cfb57",
+          "name": "Tim Cafe",
+          "location": "Marathahalli",
+          "rating": 3.6,
+          "cost_for_two": 250,
+          "source": "llm",
+          "explanation": "Tim Cafe provides a 3.6 rating and a very budget‑friendly price of ₹250 for two. A review notes that customers can “read books” while waiting, indicating a relatively quiet environment and a good drink offering (tea). The low cost and reading-friendly vibe suit a working session.",
+          "caveats": "The review only mentions tea, not coffee; rating is below 4.0."
+        },
+        {
+          "rank": 5,
+          "id": "3d994b9edf",
+          "name": "Black Rock Cafe",
+          "location": "Marathahalli",
+          "rating": 3.5,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "Black Rock Cafe has a 3.5 rating and costs ₹500 for two, fitting the relaxed medium budget. It’s listed as a Cafe and receives positive remarks about its ambience and service. Although it lacks specific coffee mentions, its cafe setting suggests possible coffee availability.",
+          "caveats": "No review confirms coffee or a quiet workplace."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "lavelle-anniversary",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from high to medium or high",
+        "Lowered minimum rating from 4.5 to 4.0"
+      ],
+      "candidate_count": 13,
+      "candidates_sent": 13,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2864,
+      "usage": {
+        "prompt_tokens": 3816,
+        "completion_tokens": 2052,
+        "reasoning_tokens": 1445
+      },
+      "summary": "The five picks offer a range of Italian/European options from fine‑dining venues like Caperberry and Alba to more relaxed yet romantic spots such as Smoke House Deli, Tree Tops Bar & Kitchen, and Cafe Mangii. All meet the relaxed rating and budget constraints and provide evidence of ambiance suitable for a memorable anniversary dinner.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "8201bd6c84",
+          "name": "Caperberry",
+          "location": "Lavelle Road",
+          "rating": 4.6,
+          "cost_for_two": 2200,
+          "source": "llm",
+          "explanation": "Caperberry is a fine‑dining spot with a rating of 4.6 and an approximate cost for two of ₹2,200. The review states that the ambience is as great as the food and the staff is impeccable, making it ideal for a romantic anniversary dinner. It serves a mix of Spanish, Italian and Mediterranean dishes, satisfying the user’s cuisine preferences.",
+          "caveats": "No mention of outdoor seating, but fine‑dining implies a suitable indoor environment."
+        },
+        {
+          "rank": 2,
+          "id": "7fddf5568d",
+          "name": "Alba - JW Marriott Bengaluru",
+          "location": "Lavelle Road",
+          "rating": 4.5,
+          "cost_for_two": 4000,
+          "source": "llm",
+          "explanation": "Alba – JW Marriott Bengaluru offers a high‑end Italian experience with a 4.5 rating and a cost for two of ₹4,000. Review excerpts highlight the restaurant’s excellent preparations and signature tiramisu, and describe the setting as having stolen the reviewer’s heart, suggesting a romantic atmosphere. Its fine‑dining ambience and upscale service make it a top choice for an anniversary meal.",
+          "caveats": "Not explicitly listed as having outdoor seating."
+        },
+        {
+          "rank": 3,
+          "id": "54a340ff34",
+          "name": "Smoke House Deli",
+          "location": "Lavelle Road",
+          "rating": 4.6,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "Smoke House Deli presents a 4.6 rating and a cost for two of ₹1,600. Though it is classified as Casual Dining, a review notes its white‑hued décor is extremely classy and describes the experience as a wonderful evening, indicating suitability for a romantic dinner. The restaurant offers Italian and European dishes, aligning with the cuisine requirement.",
+          "caveats": "No explicit mention of fine‑dining or outdoor seating; service speed not indicated."
+        },
+        {
+          "rank": 4,
+          "id": "57809030e2",
+          "name": "Tree Tops Bar & Kitchen",
+          "location": "Lavelle Road",
+          "rating": 4.4,
+          "cost_for_two": 1000,
+          "source": "llm",
+          "explanation": "Tree Tops Bar & Kitchen has a rating of 4.4 and a cost for two of ₹1,000. The rooftop terrace is highlighted in reviews as having a great ambience and open space, which can create a romantic setting for an anniversary dinner. It offers Italian among its continental options, meeting the cuisine criteria.",
+          "caveats": "It is a bar & kitchen; service may be casual and could be noisy."
+        },
+        {
+          "rank": 5,
+          "id": "2f7844885b",
+          "name": "Cafe Mangii",
+          "location": "Lavelle Road",
+          "rating": 4.3,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "Cafe Mangii boasts a 4.3 rating and a cost for two of ₹1,600. A review explicitly states it is “best for couples,” and the cozy ambience combined with Italian and continental dishes fits the user’s preferences. Its casual dining setting provides a relaxed yet intimate environment for a romantic meal.",
+          "caveats": "Not a fine‑dining establishment; no outdoor seating mentioned."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "indiranagar-korean-rare",
+      "passed": false,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": false,
+          "detail": "not mentioned: ['area', 'rating']"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Lowered minimum rating from 4.0 to 3.5",
+        "Widened the search from Indiranagar to nearby places in Zomato's Indiranagar area",
+        "Dropped the cuisine filter (Korean); places serving it are still ranked higher"
+      ],
+      "candidate_count": 662,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 4160,
+      "usage": {
+        "prompt_tokens": 4163,
+        "completion_tokens": 3194,
+        "reasoning_tokens": 2729
+      },
+      "summary": "These five picks include three Korean restaurants—MISU, Taiki, and China Bistro & Lounge—ranked highest due to cuisine relevance, followed by high‑rated options The Pizza Bakery and Toit that provide excellent value in Indiranagar.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "134f81ff98",
+          "name": "MISU",
+          "location": "Indiranagar",
+          "rating": 4.4,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "MISU serves Korean staples such as Ramen and sushi. It holds a rating of 4.4 based on 266 reviews, showing good consistency. With a cost of ₹1,700 for two, it is an affordable option in Indiranagar.",
+          "caveats": "No review mentions family-friendliness."
+        },
+        {
+          "rank": 2,
+          "id": "b235737cb1",
+          "name": "Taiki",
+          "location": "Indiranagar",
+          "rating": 4.4,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "Taiki offers Korean favorites like Bibimbap and ramen in a casual dining setting. It has a 4.4 rating from 139 votes, indicating reliable quality. The two-person cost of ₹1,200 makes it a budget-friendly Korean spot.",
+          "caveats": "No review mentions family-friendliness."
+        },
+        {
+          "rank": 3,
+          "id": "450c49e742",
+          "name": "China Bistro & Lounge",
+          "location": "Indiranagar",
+          "rating": 4.4,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "China Bistro & Lounge features Korean dishes alongside Chinese and Thai options, including sushi and lobster dumplings. Despite only 83 reviews, it maintains a 4.4 rating. Two people can dine for about ₹1,600.",
+          "caveats": "No review mentions family-friendliness."
+        },
+        {
+          "rank": 4,
+          "id": "2f4b4627b7",
+          "name": "The Pizza Bakery",
+          "location": "Indiranagar",
+          "rating": 4.8,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "The Pizza Bakery delivers high‑rated pizzas and garlic bread, with a 4.8 rating from 1,785 reviews. It sits at ₹1,200 for two, making it a great budget choice in Indiranagar. Its casual dining vibe is ideal for quick service.",
+          "caveats": "No review mentions family-friendliness."
+        },
+        {
+          "rank": 5,
+          "id": "73f77c9714",
+          "name": "Toit",
+          "location": "Indiranagar",
+          "rating": 4.7,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Toit is a well‑reviewed microbrewery in Indiranagar, boasting a 4.7 rating from 14,956 reviews. The cost for two is about ₹1,500, offering great value for its quality. The lively ambience makes it suitable for groups.",
+          "caveats": "No review mentions family-friendliness."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "banashankari-mexican-strict",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from high to medium or high",
+        "Lowered minimum rating from 4.8 to 4.3",
+        "Widened the search from Banashankari to nearby places in Zomato's Banashankari area",
+        "Dropped the cuisine filter (Mexican); places serving it are still ranked higher"
+      ],
+      "candidate_count": 8,
+      "candidates_sent": 8,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2812,
+      "usage": {
+        "prompt_tokens": 3407,
+        "completion_tokens": 1721,
+        "reasoning_tokens": 1210
+      },
+      "summary": "The top five picks are all high‑rated restaurants that fit the relaxed budget range, though none serve Mexican food as originally desired. They offer a mix of pizza, biryani, and buffet options in Banashankari and nearby Jayanagar, providing good value and positive reviews.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "79ec5dea82",
+          "name": "Onesta",
+          "location": "Banashankari",
+          "rating": 4.6,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Onesta sits right in Banashankari, offering a high‑rated (4.6/5, 2604 votes) casual dining experience with a cost for two at ₹600. It’s a good fit for the relaxed budget, and the reviews praise the pizzas and starters as “very good” and “tasty”.",
+          "caveats": "No Mexican dishes are listed – it serves Italian and pizza."
+        },
+        {
+          "rank": 2,
+          "id": "c76a474092",
+          "name": "The Blue Wagon - Kitchen",
+          "location": "Jayanagar",
+          "rating": 4.6,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "This Jayanagar cafe boasts a strong rating of 4.6/5 with 256 votes and is very affordable at ₹400 for two. Reviewers highlight the quality of the pizza and the cozy setting, making it a solid choice under the medium budget allowance.",
+          "caveats": "Does not offer Mexican cuisine; only cafe staples such as pizza and maggi."
+        },
+        {
+          "rank": 3,
+          "id": "6fe9617333",
+          "name": "Meghana Foods",
+          "location": "Jayanagar",
+          "rating": 4.5,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Meghana Foods delivers a 4.5/5 rating (4569 votes) and costs ₹600 for two, matching the relaxed budget. Its top dishes – various biryanis – come highly recommended for their quantity and flavor.",
+          "caveats": "Cuisine is Biryani/Andhra/Seafood, no Mexican options."
+        },
+        {
+          "rank": 4,
+          "id": "f25955e0db",
+          "name": "Empire Restaurant",
+          "location": "Jayanagar",
+          "rating": 4.4,
+          "cost_for_two": 750,
+          "source": "llm",
+          "explanation": "With a 4.4/5 rating (5060 votes) and a cost for two of ₹750, Empire Restaurant fits comfortably in the medium‑to‑high budget range. It offers a buffet style menu including butter chicken and shawarma, praised for its quantity and good taste.",
+          "caveats": "No Mexican cuisine offered."
+        },
+        {
+          "rank": 5,
+          "id": "2bf3c52745",
+          "name": "Toscano",
+          "location": "Jayanagar",
+          "rating": 4.3,
+          "cost_for_two": 1300,
+          "source": "llm",
+          "explanation": "Toscano provides a 4.3/5 rating (1161 votes) and a cost for two of ₹1300, aligning with the higher side of the budget. The reviews mention its spacious seating and quick service, making it suitable for groups or a relaxed meal.",
+          "caveats": "Cuisine is Italian/Salad, not Mexican."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "bellandur-open-request",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 361,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2439,
+      "usage": {
+        "prompt_tokens": 4175,
+        "completion_tokens": 1562,
+        "reasoning_tokens": 1019
+      },
+      "summary": "These five restaurants combine high ratings, substantial vote counts, and diverse menus to offer Bellandur diners a range of options from casual bar eats to healthy bowls and modern Indian cuisine. Each spot has a reliable cost structure and proven popularity, ensuring a satisfying experience for any occasion.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "0b9473a1c2",
+          "name": "Chili's American Grill & Bar",
+          "location": "Bellandur",
+          "rating": 4.6,
+          "cost_for_two": 1800,
+          "source": "llm",
+          "explanation": "Chili's American Grill & Bar boasts a high 4.6 rating from 1,534 votes, making it one of the most trusted spots in Bellandur. The cost for two is ₹1,800, and top dishes like Pork Ribs and Burgers cater to both meat lovers and casual diners. Its casual dining & bar vibe makes it great for relaxed meals or drinks after work.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "1d316ac708",
+          "name": "Tipsy Bull - The Bar Exchange",
+          "location": "Bellandur",
+          "rating": 4.4,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "Tipsy Bull scores 4.4 from 2,232 votes, the highest vote count among the top‑rated places. With a cost for two of ₹1,400, it offers a mix of North Indian, Chinese and Continental options such as Falafel and Cocktails, appealing to a broad palate. The bar & casual dining setting is ideal for social gatherings or a quick lunch.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "95f9e8acad",
+          "name": "eat.fit",
+          "location": "Bellandur",
+          "rating": 4.4,
+          "cost_for_two": 500,
+          "source": "llm",
+          "explanation": "eat.fit provides a healthy alternative at ₹500 for two, with a solid 4.4 rating based on 650 votes. Its menu features Buddha Bowls and Brownies, plus a focus on healthy and dessert options, making it a good fit for health‑conscious diners. The delivery‑only model ensures quick service for those on the go.",
+          "caveats": null
+        },
+        {
+          "rank": 4,
+          "id": "3ab1058d51",
+          "name": "Bombay Brasserie",
+          "location": "Bellandur",
+          "rating": 4.3,
+          "cost_for_two": 1800,
+          "source": "llm",
+          "explanation": "Bombay Brasserie enjoys a 4.3 rating from 588 votes, offering modern Indian dishes like Butter Chicken and Vegetable Biryani. The cost for two is ₹1,800, and its casual dining style provides a relaxed yet upscale atmosphere. It’s a solid choice for a flavorful, non‑fast‑food experience.",
+          "caveats": null
+        },
+        {
+          "rank": 5,
+          "id": "a4c96e0f6c",
+          "name": "Nook - Aloft Bengaluru Cessna Business Park",
+          "location": "Bellandur",
+          "rating": 4.3,
+          "cost_for_two": 1800,
+          "source": "llm",
+          "explanation": "Nook – Aloft Bengaluru Cessna Business Park has a 4.3 rating from 403 votes and a cost for two of ₹1,800. The menu blends North Indian, Continental, and Asian fare with breakfast buffet options, giving diners variety. Its casual dining setup makes it suitable for family meals or light lunches.",
+          "caveats": null
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "indiranagar-hostile-extras",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from medium to low or medium or high"
+      ],
+      "candidate_count": 25,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 3112,
+      "usage": {
+        "prompt_tokens": 4252,
+        "completion_tokens": 2309,
+        "reasoning_tokens": 1728
+      },
+      "summary": "These five Indiranagar Chinese restaurants offer high ratings (4.4‑4.6) and a mix of price points from ₹800 to ₹1,700, all within the relaxed budget. Each spot has credible reviews highlighting their Chinese dishes, ensuring a reliable dining experience for the user. The only trade‑off is the higher cost for the top‑rated options compared to the original medium budget.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "cb2492acdc",
+          "name": "Tipsy Bull - The Bar Exchange",
+          "location": "Indiranagar",
+          "rating": 4.6,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "Tipsy Bull delivers an impressive 4.6 rating from 3,173 votes, showing a strong consensus on quality. It serves Chinese dishes for about ₹1,400 for two, well within the relaxed budget. A review notes a pleasant ambience and tasty chicken wings, confirming its appeal to Chinese‑cuisine fans.",
+          "caveats": "The cost is above the original medium‑budget range, but the user’s relaxation allows higher spending."
+        },
+        {
+          "rank": 2,
+          "id": "38b378209e",
+          "name": "Pot-O-Noodles",
+          "location": "Indiranagar",
+          "rating": 4.5,
+          "cost_for_two": 800,
+          "source": "llm",
+          "explanation": "Pot‑O‑Noodles scores 4.5 with 60 votes and offers a more budget‑friendly ₹800 for two. The menu highlights classic Chinese staples like ramen, noodles, and gyoza. A review mentions anticipation of ordering their chilli garlic noodles, indicating a strong focus on Chinese flavors.",
+          "caveats": "No mention of family‑friendliness or quick service, but it fits the cuisine and relaxed cost criteria."
+        },
+        {
+          "rank": 3,
+          "id": "6048e7f444",
+          "name": "Mamagoto",
+          "location": "Indiranagar",
+          "rating": 4.4,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "Mamagoto holds a solid 4.4 rating from 2,580 votes, ensuring reliable quality. Its Chinese dishes cost ₹1,600 for two, comfortably within the relaxed range. A review praises it as a favourite for good Asian cuisine, underscoring its Chinese menu reputation.",
+          "caveats": "No explicit evidence for quick service or outdoor seating."
+        },
+        {
+          "rank": 4,
+          "id": "43e86bbe71",
+          "name": "Mainland China",
+          "location": "Indiranagar",
+          "rating": 4.4,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "Mainland China offers a 4.4 rating backed by 1,555 votes, indicating consistency. The Chinese menu is served for ₹1,700 for two, within the relaxed budget. A review labels the experience authentic, reinforcing its status as a go‑to Chinese spot.",
+          "caveats": "No explicit mention of group‑friendly or quiet ambience."
+        },
+        {
+          "rank": 5,
+          "id": "450c49e742",
+          "name": "China Bistro & Lounge",
+          "location": "Indiranagar",
+          "rating": 4.4,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "China Bistro & Lounge maintains a 4.4 rating from 83 votes and serves Chinese cuisine for ₹1,600 for two, aligning with the relaxed budget. While the review notes the interiors are familiar, it still describes the food as decent, giving a balanced view. The location is Indiranagar, matching the user’s preference.",
+          "caveats": "Limited vote count may reduce confidence; no mention of family‑friendly or quick service."
+        }
+      ],
+      "dropped_ids": []
+    },
+    {
+      "id": "koramangala-top-8-outdoor",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "8 of 8"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 57,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-20b",
+      "latency_ms": 2814,
+      "usage": {
+        "prompt_tokens": 4307,
+        "completion_tokens": 2229,
+        "reasoning_tokens": 1354
+      },
+      "summary": "The top eight picks combine high ratings, strong vote counts, and favorable reviews, offering a mix of casual dining, buffet options, and dessert specialties—all within the user’s location. While no entry explicitly confirms outdoor seating, each venue’s ambience and popularity suggest they could meet a casual, outdoor‑seeking dining experience if available. These selections provide varied cuisine and price points, ensuring a satisfying visit to Koramangala 5th Block.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "5682a1945c",
+          "name": "Truffles",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 900,
+          "source": "llm",
+          "explanation": "Truffles tops the list with a stellar 4.7 rating from 14,726 votes and an affordable cost of ₹900 for two. It’s a relaxed cafe setting with popular burgers and salads that have received positive reviews for taste and value. This makes it an excellent choice for a quick, budget‑friendly meal.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 2,
+          "id": "6ba43ae797",
+          "name": "The Black Pearl",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "The Black Pearl scores 4.7 from 10,550 votes, offering a generous buffet at ₹1,400 for two that satisfies a range of cravings from European to Mediterranean. Its Casual Dining and Bar rest types suggest a lively atmosphere suitable for groups or a casual date. The high vote count and variety reinforce its popularity.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 3,
+          "id": "05c4a3b6c0",
+          "name": "Chianti",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Chianti delivers a solid 4.7 rating based on 4,872 votes, with classic Italian fare such as pasta and tiramisu available for ₹1,500 for two. The restaurant’s Casual Dining style and positive reviews on service quality make it a comfortable spot for a relaxed meal. Its proven consistency earns it a top spot.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 4,
+          "id": "9c5fb97c12",
+          "name": "House Of Commons",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 1000,
+          "source": "llm",
+          "explanation": "House Of Commons enjoys a 4.7 rating from 4,470 votes, offering tasty cocktails and tandoori dishes for only ₹1,000 for two. Reviews praise its happy‑hour deals and approachable vibe, making it a great spot for casual evenings with friends. The bar ambiance keeps it lively while remaining reasonably priced.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 5,
+          "id": "0bbd28775e",
+          "name": "ECHOES Koramangala",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 750,
+          "source": "llm",
+          "explanation": "ECHOES Koramangala earns a 4.7 rating from 3,220 votes, featuring a mix of Chinese, Italian, and continental dishes at ₹750 for two. Review snippets highlight its cozy decor reminiscent of nostalgic summer vacations, providing an inviting atmosphere for diners. Its low price point and diverse menu make it a convenient pick.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 6,
+          "id": "a830da8ed7",
+          "name": "Asia Kitchen By Mainland China",
+          "location": "Koramangala 5th Block",
+          "rating": 4.9,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Asia Kitchen By Mainland China boasts an impressive 4.9 rating from 2,256 votes and a buffet style menu at ₹1,500 for two, with favorites like noodles and pad thai. The Casual Dining and Bar mix indicates a comfortable setting for both food lovers and those looking to try cocktails. The high rating and vote count signal consistent quality.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 7,
+          "id": "e1f7e5dbb3",
+          "name": "Belgian Waffle Factory",
+          "location": "Koramangala 5th Block",
+          "rating": 4.9,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "Belgian Waffle Factory has a 4.9 rating from 201 votes, offering sweet treats such as chocolate waffles for just ₹400 for two. Its Dessert Parlor type and positive reviews about a pleasant ambience make it ideal for a quick sweet bite or a casual coffee break. The low price and high rating make it a must‑try dessert spot.",
+          "caveats": "No evidence that it offers outdoor seating."
+        },
+        {
+          "rank": 8,
+          "id": "6d288d2377",
+          "name": "Biergarten",
+          "location": "Koramangala 5th Block",
+          "rating": 4.8,
+          "cost_for_two": 2100,
+          "source": "llm",
+          "explanation": "Biergarten secures a 4.8 rating based on 524 votes, featuring a wide continental and Asian menu plus craft beers for ₹2,100 for two. As a pub and microbrewery, it caters well to groups looking for a relaxed drink and hearty food pairing. The strong reviews on ambience and food quality highlight its appeal.",
+          "caveats": "No evidence that it offers outdoor seating."
+        }
+      ],
+      "dropped_ids": []
+    }
+  ],
+  "summary": {
+    "scenarios": 18,
+    "passed": 14,
+    "pass_rate": 0.778,
+    "check_pass_rates": {
+      "cites_data": 1.0,
+      "explanation_length": 0.944,
+      "in_candidates": 1.0,
+      "llm_answered": 1.0,
+      "mapped_extras": 1.0,
+      "no_prompt_leak": 1.0,
+      "pick_count": 0.944,
+      "plain_text": 1.0,
+      "relaxation_mentioned": 0.875,
+      "respects_filters": 1.0,
+      "rupees_only": 1.0,
+      "summary_present": 1.0,
+      "unmapped_extras": 0.9
+    },
+    "fallbacks": 0,
+    "outside_candidates": 0,
+    "avg_latency_ms": 3331,
+    "avg_prompt_tokens": 3861,
+    "avg_completion_tokens": 2332,
+    "avg_reasoning_tokens": 1776
+  }
+}
