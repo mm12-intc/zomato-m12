@@ -4,7 +4,7 @@ An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to
 
 Design documents are in [Documents/](Documents/): the [problem statement](Documents/ProblemStatement.md), [architecture](Documents/architecture.md), [implementation plan](Documents/implementation-plan.md) and [edge cases](Documents/edge-case.md).
 
-> **Status:** Phase 0 (setup), Phase 1 (data ingestion) and Phase 2 (candidate retrieval) are done. The recommender and the UI come in later phases.
+> **Status:** Phases 0–3 are done: setup, data ingestion, candidate retrieval and the LLM recommender. The UI comes in Phase 4.
 
 ## Setup
 
@@ -94,6 +94,16 @@ python -m restaurant_recs.retrieval --location Indiranagar --cuisine Italian --b
 
 This prints the up-to-20 restaurants that would be passed to the LLM, the filters that were loosened if too few matched, and how long it took. Repeat `--cuisine` for several cuisines, and add `--extras "quick service, home delivery"` to see how extras change the order.
 
+### 8. Try the recommender
+
+```powershell
+python scripts/try_recommend.py --only 1
+```
+
+This runs the whole pipeline for an example request: retrieval, one Groq call, and the checks on the reply. It prints each pick with the LLM's explanation, the summary, token counts and timing. Without `--only` it runs three examples, waiting 45 seconds between them because Groq's free tier allows about 8,000 tokens per minute and one request uses 5–7k.
+
+If the LLM can't be reached (no key, rate limit, network down), you still get the top restaurants with explanations built from the data, and the output says why. To see this, point the client at a dead proxy for one run: `$env:HTTPS_PROXY = "http://127.0.0.1:9"`, then run the command again in that terminal.
+
 ## Corporate networks
 
 - **Proxy:** `pip`, Hugging Face downloads and the Groq SDK all use the `HTTPS_PROXY` / `https_proxy` environment variable. Set it if your network needs a proxy.
@@ -112,6 +122,9 @@ If the project lives in a OneDrive folder, sync can lock large generated files. 
 │   ├── ingestion/        dataset build (Phase 1)
 │   ├── extras.py         free-text extras → signals (Phase 2)
 │   ├── retrieval.py      filters, relaxation, pre-scoring (Phase 2)
+│   ├── prompting.py      prompt building (Phase 3)
+│   ├── llm.py            Groq client (Phase 3)
+│   ├── recommender.py    retrieve → LLM → validate → fallback (Phase 3)
 │   └── ui/               Streamlit app (Phase 4)
 ├── scripts/              one-off scripts (smoke test)
 ├── tests/                pytest tests

@@ -73,3 +73,73 @@ class UserPreferences(BaseModel):
     @classmethod
     def _round_rating(cls, value: float) -> float:
         return round(value, 1)
+
+
+# ---------------------------------------------------------------- LLM output (§5.6)
+# Groq's strict mode needs every field required and no extra properties: a value that
+# may be absent is "required but nullable", and extra="forbid" gives
+# additionalProperties: false. Order in `picks` is the ranking, so there's no rank field.
+
+
+class RankedPick(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    restaurant_id: str = Field(description="The candidate's id")
+    explanation: str = Field(description="2-3 sentences on why it fits this user")
+    caveats: str | None = Field(description="Anything the user should know, or null")
+
+
+class LLMRecommendation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    picks: list[RankedPick] = Field(description="Best first")
+    summary: str = Field(description="2-3 sentence overview of the choices")
+
+
+# ---------------------------------------------------------------- results (§5.7)
+
+PickSource = Literal["llm", "fallback"]
+FallbackReason = Literal[
+    "config",  # no key, bad key, no access: an operator must fix it
+    "rate_limit",
+    "connection",
+    "api_error",
+    "truncated",  # finish_reason was not "stop"
+    "invalid_output",  # unparseable, or no usable picks
+]
+
+
+class Recommendation(BaseModel):
+    rank: int = Field(ge=1)
+    restaurant: Restaurant  # facts always come from the dataset, never from the LLM
+    explanation: str
+    caveats: str | None = None
+    source: PickSource  # "fallback" = templated text, shown as "Also worth considering"
+
+
+class LLMUsage(BaseModel):
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    reasoning_tokens: int | None = None
+
+
+class RecommendationResult(BaseModel):
+    recommendations: list[Recommendation]
+    summary: str | None
+    relaxations: list[str]
+    candidate_count: int = Field(description="Restaurants that passed the filters")
+    candidates_sent: int = Field(0, description="Candidates shown to the LLM")
+    model: str | None = Field(description="Set only when the LLM's picks were used")
+    prompt_version: str
+    fallback_reason: FallbackReason | None = None
+    dropped_ids: list[str] = Field(default_factory=list)
+    usage: LLMUsage | None = None
+    latency_ms: int
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.recommendations
+
+    @property
+    def used_fallback(self) -> bool:
+        return self.fallback_reason is not None

@@ -250,14 +250,15 @@ Keep the top `K = 20` by `pre_score`. Twenty is enough for real choice and keeps
 
 The prompt has a fixed **system prompt** and a per-request **user message**.
 
-**System prompt (static, versioned in `prompts/system_v1.txt`):**
+**System prompt (static, versioned in `prompts/system_v1.txt`).** The shortened version below shows the main rules; the file also explains how to read the data (₹ costs, null means unknown) and asks for plain English text. The number of picks is in the user message, so the system prompt never changes between requests:
 
 ```text
 You are a restaurant recommendation assistant for Bangalore.
 
 You will receive a user's preferences and a list of candidate restaurants that
 already satisfy the user's hard constraints. Your job is to choose and rank the
-best {top_n} for this user and explain each choice.
+number of restaurants the user message asks for, best first, and explain each
+choice.
 
 How to rank:
 - Fit to the user's stated cuisine, budget and additional preferences matters most.
@@ -281,12 +282,12 @@ Rules:
 
 ```text
 <preferences>
-{"location": "Indiranagar", "budget": "medium (₹501–1,200 for two)",
+{"location": "Indiranagar", "budget": "medium (₹301–600 for two)",
  "cuisines": ["Italian"], "min_rating": 4.0,
  "extras": "family-friendly, quick service"}
 </preferences>
 
-<relaxations>["none"]</relaxations>
+<relaxations>[]</relaxations>
 
 <candidates>
 [{"id": "a1b2c3d4e5", "name": "...", "cuisines": ["Italian", "Pizza"],
@@ -298,12 +299,14 @@ Rules:
  ...]
 </candidates>
 
-Return your top {top_n} recommendations.
+Choose the best {top_n} restaurants for this user from the candidates and return them best first.
 ```
 
 **Design notes:**
 
-- **Compact JSON with short keys.** Each candidate is about 150–250 tokens, so 20 candidates come to about 4–5k tokens.
+- **Compact JSON, one candidate per line.** `top_n` is `min(user's top_n, candidates sent)`.
+- **Size budget.** Groq's free tier allows 8,000 tokens per minute, prompt and output together. The candidate data is kept under `PROMPT_CHAR_BUDGET` (12,000 characters, about 3.5k tokens): review snippets are shortened first (3 × 300 → 2 × 200 → 1 × 150 → none), then the lowest-scored candidates are dropped. With 20 real candidates a request uses about 4k prompt tokens.
+- **Escaping.** Data goes through `json.dumps(ensure_ascii=False)` with `<` and `>` written as `\u003c` / `\u003e`, so a review can't close a tag.
 - **XML-style tags** separate the preferences, the relaxations and the untrusted review text.
 - **Prompt versioning.** The prompt file name (`system_v1`) is logged with each request so that output changes can be traced to prompt changes.
 
@@ -316,16 +319,17 @@ Uses the Groq Python SDK (`groq`) with **strict structured outputs**: `response_
 ```python
 class RankedPick(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    restaurant_id: str
-    rank: int
+    restaurant_id: str          # the schema sent to Groq limits this to the candidate ids
     explanation: str            # 2–3 sentences, why it fits this user
     caveats: str | None         # required, may be null; e.g. "No evidence about kids' seating"
 
 class LLMRecommendation(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    picks: list[RankedPick]
+    picks: list[RankedPick]     # best first; position is the rank
     summary: str                # 2–3 sentence overview of the choices
 ```
+
+There is no `rank` field: the order of `picks` is the ranking. The schema sent with each request inlines Pydantic's `$defs` and adds an `enum` of the candidate ids to `restaurant_id`, so in strict mode the model can't return an unknown id (checked live in December 2026). The validator still checks.
 
 **Call:**
 
@@ -348,12 +352,12 @@ response = client.chat.completions.create(
         "json_schema": {
             "name": "restaurant_recommendations",
             "strict": True,
-            "schema": LLMRecommendation.model_json_schema(),
+            "schema": strict_schema(candidate_ids=message.candidate_ids),
         },
     },
     reasoning_effort=settings.llm_reasoning_effort,      # low | medium | high
     include_reasoning=False,                             # we only need the final answer
-    max_completion_tokens=8000,
+    max_completion_tokens=settings.llm_max_completion_tokens,   # 4000
 )
 
 choice = response.choices[0]
@@ -370,7 +374,9 @@ result = LLMRecommendation.model_validate_json(choice.message.content)
 | `LLM_MODEL` | `openai/gpt-oss-120b` | Groq's strongest text model with strict JSON-schema support. Alternatives with the same support: `openai/gpt-oss-20b` (faster, cheaper) and `qwen/qwen3.8-27b`. Swapping is a config change; compare them in Phase 5 |
 | `LLM_REASONING_EFFORT` | `medium` | Ranking 20 items is moderate reasoning. Try `low` if latency matters and quality holds on the test set (§8). Reasoning tokens are billed even though `include_reasoning=False` hides them |
 | Temperature | API default | Groq's reasoning guide suggests 0.5–0.7; tune only if the evals show repetition or incoherence |
-| Timeouts / retries | SDK defaults (2 retries) | The SDK already retries 429/5xx; don't add a second retry loop |
+| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | 60 s / 2 | The SDK already retries 429/5xx; don't add a second retry loop |
+| `LLM_MAX_COMPLETION_TOKENS` | 4000 | Reasoning tokens count toward it. A first real call with 20 candidates used about 2.7k (most of it reasoning), so 3,000 was too tight |
+| `PROMPT_CHAR_BUDGET` | 12000 | Keeps prompt + output under the free tier's 8,000 tokens per minute |
 | System prompt | Sent as a `system` message | Groq's reasoning guide advises putting instructions in the user message for some reasoning models. If Phase 5 shows rules being ignored, try merging the system prompt into the user message |
 
 Groq lists the full set of models available to a key at `GET /openai/v1/models`. It was checked when this design was updated (December 2026): the text models were `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`.
@@ -401,22 +407,30 @@ The LLM returns **IDs and text only**. This step turns them into display records
 class Recommendation(BaseModel):
     rank: int
     restaurant: Restaurant          # facts from the dataset
-    explanation: str | None         # from the LLM
+    explanation: str                # from the LLM, or templated from data (§5.8)
     caveats: str | None
-    source: Literal["llm", "fallback"]
+    source: Literal["llm", "fallback"]   # "fallback" cards show "Also worth considering"
 
 class RecommendationResult(BaseModel):
     recommendations: list[Recommendation]
-    summary: str | None
+    summary: str | None             # None when the fallback was used or the LLM sent none
     relaxations: list[str]
-    candidate_count: int
-    model: str | None
+    candidate_count: int            # passed the filters
+    candidates_sent: int            # shown to the LLM
+    model: str | None               # None when the fallback was used
+    prompt_version: str
+    fallback_reason: Literal["config", "rate_limit", "connection", "api_error",
+                             "truncated", "invalid_output"] | None
+    dropped_ids: list[str]
+    usage: LLMUsage | None          # prompt, completion and reasoning tokens
     latency_ms: int
 ```
 
+Top-up cards and the fallback get the templated explanation from §5.8, so every card has one. An empty LLM explanation is replaced the same way.
+
 ### 5.8 Deterministic Fallback
 
-If the LLM call fails, the user still gets results: the top `top_n` by `pre_score`, each with a templated explanation built from data, e.g. *"Rated 4.3 from 1,520 votes, ₹900 for two, serves Italian and Pizza."* The UI shows a small notice that AI explanations are unavailable right now.
+If the LLM call fails, the user still gets results: the top `top_n` by `pre_score`, each with a templated explanation built from data, e.g. *"Rated 4.3 from 1,520 votes, ₹900 for two, serves Italian and Pizza. Takes online orders and table bookings."* The UI shows a small notice that AI explanations are unavailable right now.
 
 ### 5.9 Output Display (`ui/`)
 

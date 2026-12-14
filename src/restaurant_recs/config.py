@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     llm_model: str = "openai/gpt-oss-120b"
     llm_reasoning_effort: ReasoningEffort = "medium"
     llm_timeout_seconds: float = Field(60.0, gt=0)
+    llm_max_retries: int = Field(2, ge=0, le=5)  # the SDK's own retries on 429 / 5xx
+    # Reasoning tokens count toward this cap, so it must leave room for them (E3.29).
+    llm_max_completion_tokens: int = Field(4000, ge=500)
+    # Characters of candidate data in one prompt (about 3.5 characters per token).
+    # Keeps a request under Groq's per-minute token limit; 8,000 on the free tier.
+    prompt_char_budget: int = Field(12000, ge=2000)
 
     # Budget tiers: cost for two, in INR
     budget_low_max: int = Field(300, gt=0)

@@ -169,23 +169,24 @@ flowchart LR
 **Tasks**
 
 1. **Prompt**
-   - [ ] Write `prompts/system_v1.txt` (architecture §5.5).
-   - [ ] `prompting.py`: `build_user_message(prefs, candidates, relaxations) -> str`. It wraps the sections in `<preferences>`, `<relaxations>` and `<candidates>` tags, serialises candidates as compact JSON with an `id` key, and shows the budget with its INR range.
+   - [x] Write `prompts/system_v1.txt` (architecture §5.5).
+   - [x] `prompting.py`: `build_user_message(prefs, candidates, relaxations) -> str`. It wraps the sections in `<preferences>`, `<relaxations>` and `<candidates>` tags, serialises candidates as compact JSON with an `id` key, and shows the budget with its INR range.
 2. **Output and result schemas** in `models.py`:
-   - [ ] `RankedPick`, `LLMRecommendation` (architecture §5.6).
-   - [ ] `Recommendation`, `RecommendationResult` (architecture §5.7).
+   - [x] `RankedPick`, `LLMRecommendation` (architecture §5.6). No `rank` field: list order is the ranking.
+   - [x] `Recommendation`, `RecommendationResult` (architecture §5.7).
 3. **LLM client** in `llm.py`:
-   - [ ] `rank(system, user_message, top_n) -> LLMRecommendation`, using `client.chat.completions.create(...)` with `response_format` `json_schema` + `strict: True` built from `LLMRecommendation.model_json_schema()`, `reasoning_effort=settings.llm_reasoning_effort`, `include_reasoning=False` (architecture §5.6).
-   - [ ] Make the schemas strict-mode compatible: every field required (nullable instead of optional), `extra="forbid"`. Add a test that the generated JSON schema meets these rules.
-   - [ ] Check `finish_reason == "stop"` before parsing; anything else (e.g. `length`) is a failure.
-   - [ ] Catch `AuthenticationError`/`PermissionDeniedError` (log as a config error), then `RateLimitError`, `APIStatusError`, `APIConnectionError`, and raise one internal `LLMUnavailable` error for all of them.
-   - [ ] Return the token usage and latency for logging.
+   - [x] `rank(system, user_message, top_n) -> LLMRecommendation`, using `client.chat.completions.create(...)` with `response_format` `json_schema` + `strict: True` built from `LLMRecommendation.model_json_schema()`, `reasoning_effort=settings.llm_reasoning_effort`, `include_reasoning=False` (architecture §5.6).
+   - [x] Make the schemas strict-mode compatible: every field required (nullable instead of optional), `extra="forbid"`. Add a test that the generated JSON schema meets these rules.
+   - [x] Check `finish_reason == "stop"` before parsing; anything else (e.g. `length`) is a failure.
+   - [x] Catch `AuthenticationError`/`PermissionDeniedError` (log as a config error), then `RateLimitError`, `APIStatusError`, `APIConnectionError`, and raise one internal `LLMUnavailable` error for all of them.
+   - [x] Return the token usage and latency for logging.
+   - [x] Limit `restaurant_id` to the candidate ids with an `enum` in the per-request schema.
 4. **Orchestration** in `recommender.py`:
-   - [ ] `recommend(prefs) -> RecommendationResult`: retrieve → if empty, return early → build prompt → `rank` → validate → join.
-   - [ ] Validation: drop IDs not in the candidate set (log them), remove duplicates, re-number ranks, and top up from the pre-scored list with `source="fallback"`.
-   - [ ] Join name, cuisines, rating, votes and cost from the `Restaurant` record.
-   - [ ] Deterministic fallback when `LLMUnavailable` is raised: top `top_n` by pre-score with templated explanations (architecture §5.8).
-5. **Manual run:** a script that calls `recommend()` for 3 preference sets and prints the results.
+   - [x] `recommend(prefs) -> RecommendationResult`: retrieve → if empty, return early → build prompt → `rank` → validate → join.
+   - [x] Validation: drop IDs not in the candidate set (log them), remove duplicates, re-number ranks, and top up from the pre-scored list with `source="fallback"`.
+   - [x] Join name, cuisines, rating, votes and cost from the `Restaurant` record.
+   - [x] Deterministic fallback when `LLMUnavailable` is raised: top `top_n` by pre-score with templated explanations (architecture §5.8).
+5. **Manual run:** a script that calls `recommend()` for 3 preference sets and prints the results (`scripts/try_recommend.py`).
 
 **Tests** (`tests/test_prompting.py`, `tests/test_recommender.py`; LLM mocked, no network):
 
