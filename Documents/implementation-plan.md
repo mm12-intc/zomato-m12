@@ -219,25 +219,25 @@ flowchart LR
 
 **Tasks**
 
-- [ ] `ui/app.py`:
-  - [ ] Load the restaurants and lookups once with `st.cache_data` / `st.cache_resource`.
-  - [ ] Sidebar form:
+- [x] `ui/app.py`:
+  - [x] Load the restaurants and lookups once with `st.cache_data` / `st.cache_resource`.
+  - [x] Sidebar form:
     - Location: `selectbox` with search.
     - Budget: `radio`, labelled with INR ranges.
     - Cuisine: `multiselect`.
     - Minimum rating: `slider` (0–5, step 0.5).
     - Additional preferences: `text_input`.
     - Number of results: 3–10.
-  - [ ] On submit: build `UserPreferences` and call `recommend()` inside `st.spinner("Finding restaurants…")`.
-  - [ ] Results area:
+  - [x] On submit: build `UserPreferences` and call `recommend()` inside `st.spinner("Finding restaurants…")`.
+  - [x] Results area:
     - AI summary at the top.
     - Relaxation notice (`st.info`) if any constraints were relaxed.
     - One card per recommendation (architecture §5.9): rank, name, rating and votes, cuisines, ₹ cost for two, restaurant type and services, "Why we picked it" explanation, caveat line.
     - "Also worth considering" label on cards filled from the pre-scored list.
     - "AI explanations unavailable" notice when the deterministic fallback was used.
     - "How we picked these" expander: candidate count, filters, relaxations, model.
-  - [ ] Empty state: a clear message plus a suggestion to loosen the filters.
-  - [ ] Validation errors (e.g., no location chosen) shown inline, not as a stack trace.
+  - [x] Empty state: a clear message plus a suggestion to loosen the filters.
+  - [x] Validation errors (e.g., no location chosen) shown inline, not as a stack trace.
 
 **Tests**
 

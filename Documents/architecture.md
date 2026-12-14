@@ -189,12 +189,13 @@ class UserPreferences(BaseModel):
 
 **UI form (Streamlit):**
 
-- Location: searchable dropdown (from `lookups.json`).
-- Budget: radio buttons, with the INR range shown next to each tier.
+- Location: searchable dropdown (from `lookups.json`). Locations where no restaurant has a rating are left out (E1.63).
+- Budget: radio buttons, "Any" plus the three tiers with their INR ranges.
 - Cuisine: multi-select (from `lookups.json`).
-- Minimum rating: slider, 0.0 – 5.0 in steps of 0.5.
-- Additional preferences: text box with placeholder examples.
-- "Get recommendations" button.
+- Minimum rating: slider, 0.0 – 5.0 in steps of 0.5, default 3.5. 0 includes new, unrated places.
+- Additional preferences: text box (500 characters at most) with placeholder examples.
+- Number of results: slider, 3–10, default 5.
+- "Get recommendations" button. The form only sends when it's pressed, and the result is kept with the preferences it answers.
 
 **Extras handling.** Some free-text extras map cleanly to columns. The retriever applies those as *soft* signals, and the LLM sees all extras verbatim:
 
@@ -453,6 +454,8 @@ Each recommendation is a card:
 Above the cards are the **AI summary** and any **relaxation notice**. Below them are an expander with "How we picked these" (candidate count, filters applied, model used) and a "Try again with different preferences" button.
 
 Required fields from the problem statement (name, cuisine, rating, estimated cost, AI explanation) are all on the card.
+
+Cards filled from the pre-score (top-ups) are labelled "Also worth considering" and their text is headed "At a glance" instead of "Why we picked it". When the LLM is unavailable, a notice above the cards says so and no summary is shown. Missing values show as "Not yet rated" and "Cost not available". All data and LLM text is escaped before display, so markdown, LaTeX and links in it are shown as plain text; the app never uses `unsafe_allow_html`.
 
 ---
 

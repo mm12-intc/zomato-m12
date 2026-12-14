@@ -372,7 +372,7 @@ Before the demo, at minimum cover every **P1** row:
 
 ## 9. Open Decisions
 
-These rows need a product decision. Phase 2 builds the suggested defaults for E2.05, E2.10, E2.15 and E2.54, so changing one means changing `retrieval.py` and its tests. E1.63 is for the UI (Phase 4).
+These rows need a product decision. Phase 2 builds the suggested defaults for E2.05, E2.10, E2.15 and E2.54, so changing one means changing `retrieval.py` and its tests. Phase 4 builds the E1.63 default: the UI hides locations with no rated restaurants (only Jakkur in the current data).
 
 | ID | Question | Suggested default |
 |---|---|---|

@@ -1,0 +1,9 @@
+# Read by `streamlit run` when started from the project folder.
+
+[server]
+# Only this computer can open the app. Every request can spend Groq quota, so don't
+# expose it on the network by accident. Change to "0.0.0.0" to share it on purpose.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false

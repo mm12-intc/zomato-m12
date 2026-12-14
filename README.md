@@ -4,7 +4,7 @@ An AI-powered restaurant recommender. It filters the Zomato Bangalore dataset to
 
 Design documents are in [Documents/](Documents/): the [problem statement](Documents/ProblemStatement.md), [architecture](Documents/architecture.md), [implementation plan](Documents/implementation-plan.md) and [edge cases](Documents/edge-case.md).
 
-> **Status:** Phases 0–3 are done: setup, data ingestion, candidate retrieval and the LLM recommender. The UI comes in Phase 4.
+> **Status:** Phases 0–4 are done: setup, data ingestion, candidate retrieval, the LLM recommender and the web app. Evaluation (Phase 5) and polish (Phase 6) come next.
 
 ## Setup
 
@@ -104,6 +104,19 @@ This runs the whole pipeline for an example request: retrieval, one Groq call, a
 
 If the LLM can't be reached (no key, rate limit, network down), you still get the top restaurants with explanations built from the data, and the output says why. To see this, point the client at a dead proxy for one run: `$env:HTTPS_PROXY = "http://127.0.0.1:9"`, then run the command again in that terminal.
 
+### 9. Run the web app
+
+```powershell
+streamlit run src/restaurant_recs/ui/app.py
+```
+
+Run it from the project folder, then open http://localhost:8501. Choose a neighbourhood and your preferences in the sidebar and press **Get recommendations**. Each request takes about 5–10 seconds.
+
+- **Local only.** `.streamlit/config.toml` makes the app listen on this computer only, because every request uses your Groq quota. To share it on your network on purpose, change `address` there.
+- **Rate limits.** Groq's free tier allows about 8,000 tokens per minute, and one request uses 5–7k. A second request within a minute may come back without AI explanations; the app says so, and trying again a minute later works.
+- **Restart after a data rebuild.** The app loads the data once, so restart it after running the build again.
+- **Refreshing the page clears the form and results.**
+
 ## Corporate networks
 
 - **Proxy:** `pip`, Hugging Face downloads and the Groq SDK all use the `HTTPS_PROXY` / `https_proxy` environment variable. Set it if your network needs a proxy.
@@ -125,9 +138,10 @@ If the project lives in a OneDrive folder, sync can lock large generated files. 
 │   ├── prompting.py      prompt building (Phase 3)
 │   ├── llm.py            Groq client (Phase 3)
 │   ├── recommender.py    retrieve → LLM → validate → fallback (Phase 3)
-│   └── ui/               Streamlit app (Phase 4)
+│   └── ui/               Streamlit app and display helpers (Phase 4)
 ├── scripts/              one-off scripts (smoke test)
 ├── tests/                pytest tests
+├── .streamlit/          Streamlit settings (local-only server)
 ├── prompts/              versioned LLM prompts (Phase 3)
 ├── evals/                scenario evaluations (Phase 5)
 └── data/                 raw/ and processed/ data (git-ignored, Phase 1)
