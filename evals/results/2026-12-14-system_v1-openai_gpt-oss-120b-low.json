@@ -1,0 +1,726 @@
+{
+  "config": {
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "low",
+    "prompt_version": "system_v1",
+    "max_completion_tokens": 4000,
+    "prompt_char_budget": 12000,
+    "scenarios_file": "scenarios.yaml",
+    "started": "2026-12-14 11:58:38"
+  },
+  "complete": false,
+  "scenarios": [
+    {
+      "id": "indiranagar-italian-family",
+      "passed": false,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": false,
+          "detail": "0/5 meet [<Signal.QUICK_SERVICE: 'quick service'>]; no caveat: The Pizza Bakery, Bologna, Chianti, Onesta"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": false,
+          "detail": "no evidence, no caveat: The Pizza Bakery, Bologna, Chianti, Onesta"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from medium to low or medium or high"
+      ],
+      "candidate_count": 27,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 3451,
+      "usage": {
+        "prompt_tokens": 3895,
+        "completion_tokens": 702,
+        "reasoning_tokens": 176
+      },
+      "summary": "The top five picks balance high ratings with Italian menus, covering a range of price points from low to medium‑high after budget relaxation. They combine family‑friendly casual settings with quick service options, ensuring a satisfying dining experience in Indiranagar.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "2f4b4627b7",
+          "name": "The Pizza Bakery",
+          "location": "Indiranagar",
+          "rating": 4.8,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "The Pizza Bakery scores a top rating of 4.8 with 1,785 votes and offers classic Italian pizza and pasta, fitting the user's Italian craving. Its casual‑dining setting and quick table booking make it suitable for families and fast service.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "9b57406f69",
+          "name": "Bologna",
+          "location": "Indiranagar",
+          "rating": 4.5,
+          "cost_for_two": 1000,
+          "source": "llm",
+          "explanation": "Bologna has a solid 4.5 rating (769 votes) and a moderate cost for two of ₹1,000, staying within the relaxed budget range. The menu highlights Tiramisu, pasta and lasagne, and the restaurant is family‑friendly with table‑booking available.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "ba0f2cd0fc",
+          "name": "Glen's Bakehouse",
+          "location": "Indiranagar",
+          "rating": 4.3,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Glen's Bakehouse is rated 4.3 (5,352 votes) and is the only option under ₹600, matching the original medium‑to‑low budget. It serves Italian‑style pizza and pasta in a cafe environment, offering fast service and a relaxed vibe for families.",
+          "caveats": "No explicit mention of family‑friendly amenities, but the cafe setting suggests it."
+        },
+        {
+          "rank": 4,
+          "id": "4d03a42d70",
+          "name": "Chianti",
+          "location": "Indiranagar",
+          "rating": 4.6,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Chianti delivers a 4.6 rating (4,453 votes) with a cost for two of ₹1,500, fitting the widened budget. Its casual‑dining style and popular Italian dishes like pasta and bruschetta suit both families and diners seeking quick meals.",
+          "caveats": null
+        },
+        {
+          "rank": 5,
+          "id": "fcedaa2a98",
+          "name": "Onesta",
+          "location": "Indiranagar",
+          "rating": 4.3,
+          "cost_for_two": 600,
+          "source": "llm",
+          "explanation": "Onesta, rated 4.3 (4,709 votes) with a cost for two of ₹600, offers Italian pizza and quick‑serve café service, ideal for families wanting a speedy bite. Online ordering and table booking add flexibility.",
+          "caveats": null
+        }
+      ]
+    },
+    {
+      "id": "koramangala-delivery-two-cuisines",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "4/5 meet [<Signal.DELIVERY: 'delivery'>]"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": null,
+          "detail": "no unmapped extras"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 14,
+      "candidates_sent": 14,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 7877,
+      "usage": {
+        "prompt_tokens": 3355,
+        "completion_tokens": 710,
+        "reasoning_tokens": 213
+      },
+      "summary": "All five choices meet the low‑budget (≤₹300) and delivery requirements, and each serves either North Indian or Chinese cuisine. They are ordered by rating strength and vote count, ensuring the highest‑rated, well‑reviewed options appear first.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "cc20d3c9bb",
+          "name": "Karahi Kitchen",
+          "location": "Koramangala 5th Block",
+          "rating": 4.1,
+          "cost_for_two": 300,
+          "source": "llm",
+          "explanation": "Karahi Kitchen offers Chinese (and other) dishes within the ₹300 budget and has a strong 4.1 rating from 168 votes. It provides home delivery and reviewers praise its packing and hot food, matching the user's delivery need.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "351b613990",
+          "name": "Shree Thali",
+          "location": "Koramangala 5th Block",
+          "rating": 4.1,
+          "cost_for_two": 150,
+          "source": "llm",
+          "explanation": "Shree Thali specializes in North Indian cuisine, costs only ₹150 for two, and holds a 4.1 rating with 183 votes. It delivers and reviewers note homely dishes like dal baati, fitting the low‑budget and home‑delivery preferences.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "a7a4d755cb",
+          "name": "Momo Hut",
+          "location": "Koramangala 5th Block",
+          "rating": 4.0,
+          "cost_for_two": 250,
+          "source": "llm",
+          "explanation": "Momo Hut serves Chinese‑style momos and noodles for ₹250, has a 4.0 rating from 685 votes, and offers delivery. Customers repeatedly commend its quality and favorite items like Shaptra, aligning with the Chinese craving.",
+          "caveats": null
+        },
+        {
+          "rank": 4,
+          "id": "c079265280",
+          "name": "Juice Junction",
+          "location": "Koramangala 5th Block",
+          "rating": 4.0,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "Juice Junction includes Chinese items on its menu, costs ₹200 for two, and carries a 4.0 rating with 139 votes. It supports online ordering and delivery, and reviews highlight tasty sandwiches and mushroom masala, giving variety within the budget.",
+          "caveats": null
+        },
+        {
+          "rank": 5,
+          "id": "720aa0d89b",
+          "name": "Paratha Plaza",
+          "location": "Koramangala 5th Block",
+          "rating": 3.9,
+          "cost_for_two": 250,
+          "source": "llm",
+          "explanation": "Paratha Plaza offers North Indian parathas at ₹250, with a 3.9 rating from 41 votes, and provides home delivery. Reviewers rave about the fabulous parathas, satisfying the user's North Indian preference within the price range.",
+          "caveats": "Limited number of votes compared to top picks."
+        }
+      ]
+    },
+    {
+      "id": "jayanagar-breakfast",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 9,
+      "candidates_sent": 9,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 2625,
+      "usage": {
+        "prompt_tokens": 3268,
+        "completion_tokens": 829,
+        "reasoning_tokens": 229
+      },
+      "summary": "All five picks are South Indian eateries in Jayanagar, each under ₹300 for two and rated 4.0 or higher. They offer classic breakfast dishes suitable for families, with Bangalore Cafe and Brahmin Tiffins giving the strongest ratings and clear seating options.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "a95afd112a",
+          "name": "Bengaluru Cafe",
+          "location": "Jayanagar",
+          "rating": 4.5,
+          "cost_for_two": 150,
+          "source": "llm",
+          "explanation": "Bengaluru Cafe serves classic South Indian breakfast items like Idli, Masala Dosa and Kesari Bath, and its cost for two is only ₹150, well within your ₹300 budget. It has a strong 4.5 rating from 135 votes, indicating consistent quality that families appreciate for a quick morning bite.",
+          "caveats": "No specific evidence about family seating, but it is a popular local spot."
+        },
+        {
+          "rank": 2,
+          "id": "dfa1b8dee7",
+          "name": "Brahmin Tiffins & Coffee",
+          "location": "Jayanagar",
+          "rating": 4.2,
+          "cost_for_two": 100,
+          "source": "llm",
+          "explanation": "Brahmin Tiffins & Coffee offers a variety of breakfast staples (Idli, Masala Dosa, Filter Coffee) at ₹100 for two and holds a 4.2 rating with 424 votes, suggesting reliability. Reviews mention ample seating and a nostalgic ambience, making it suitable for a family breakfast.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "81bd6324d1",
+          "name": "Davangere Benna Dose Hotel",
+          "location": "Jayanagar",
+          "rating": 4.1,
+          "cost_for_two": 100,
+          "source": "llm",
+          "explanation": "Davangere Benna Dose Hotel specializes in buttery Benne Dosa and coffee, perfect for a hearty breakfast, and costs only ₹100 for two. Its 4.1 rating from 92 votes reflects good quality, and reviewers highlight it as a favourite spot for breakfast.",
+          "caveats": "Seating details are not explicit; it is a quick‑bite outlet."
+        },
+        {
+          "rank": 4,
+          "id": "663c6db477",
+          "name": "Iyengar's Inn",
+          "location": "Jayanagar",
+          "rating": 4.1,
+          "cost_for_two": 100,
+          "source": "llm",
+          "explanation": "Iyengar's Inn provides traditional South Indian dishes like Curds Rice and Bisi Bele Bath at ₹100 for two, fitting the low budget. With a 4.1 rating from 53 votes and praise for authentic flavors, it offers a calm setting that can accommodate families.",
+          "caveats": "The venue is small, so space may be limited during peak hours."
+        },
+        {
+          "rank": 5,
+          "id": "b7f2ff7bb5",
+          "name": "Mysuru Coffee Thindi",
+          "location": "Jayanagar",
+          "rating": 4.1,
+          "cost_for_two": 200,
+          "source": "llm",
+          "explanation": "Mysuru Coffee Thindi serves a wide breakfast spread (Idli, Vada, Masala Dosa, Coffee) at ₹200 for two and carries a 4.1 rating from 312 votes. Customers describe it as a favourite breakfast tiffin place with self‑service, indicating quick service for a family outing.",
+          "caveats": "Self‑service format may not provide dedicated family seating."
+        }
+      ]
+    },
+    {
+      "id": "whitefield-drinks-group",
+      "passed": false,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": true,
+          "detail": "4/5 meet [<Signal.DRINKS: 'drinks'>]"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": false,
+          "detail": "no evidence, no caveat: Biergarten, The Pallet, The Biere Club"
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 10,
+      "candidates_sent": 10,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 2179,
+      "usage": {
+        "prompt_tokens": 2930,
+        "completion_tokens": 734,
+        "reasoning_tokens": 189
+      },
+      "summary": "All five picks are in Whitefield, serve Continental cuisine, exceed the high‑budget threshold and have ratings of at least 4.3. They each provide a notable drinks selection, with the top three being dedicated microbreweries. The list balances the highest‑rated options with a variety of drink styles.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "600490c922",
+          "name": "Biergarten",
+          "location": "Whitefield",
+          "rating": 4.7,
+          "cost_for_two": 2400,
+          "source": "llm",
+          "explanation": "Biergarten scores the highest rating (4.7) with a large vote base and offers a wide range of Continental dishes plus a strong drinks menu, including craft beers and wheat beer, perfect for a group. Its cost for two (₹2400) comfortably exceeds the high‑budget requirement.",
+          "caveats": null
+        },
+        {
+          "rank": 2,
+          "id": "8012b7b59e",
+          "name": "The Pallet",
+          "location": "Whitefield",
+          "rating": 4.5,
+          "cost_for_two": 1600,
+          "source": "llm",
+          "explanation": "The Pallet holds a solid 4.5 rating, serves Continental and Mediterranean fare, and is a microbrewery with craft beer and wine options, matching the \"good drinks for a group\" need. The price (₹1600) is well within the high‑budget range.",
+          "caveats": null
+        },
+        {
+          "rank": 3,
+          "id": "64d5ffb267",
+          "name": "Red Rhino",
+          "location": "Whitefield",
+          "rating": 4.4,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "Red Rhino, rated 4.4, provides a full bar (beer, margarita, long island iced tea, cocktails) alongside Continental cuisine, fitting the drinks‑focused request. Its cost for two (₹1700) meets the budget criterion.",
+          "caveats": "Reviews mention mixed experiences, so service quality may vary."
+        },
+        {
+          "rank": 4,
+          "id": "160e0311d4",
+          "name": "The Biere Club",
+          "location": "Whitefield",
+          "rating": 4.3,
+          "cost_for_two": 1700,
+          "source": "llm",
+          "explanation": "The Biere Club, with a 4.3 rating, is another microbrewery offering Continental bites and a notable beer selection, ideal for group drinking. The cost for two (₹1700) satisfies the high‑budget preference.",
+          "caveats": null
+        },
+        {
+          "rank": 5,
+          "id": "9e58501c4c",
+          "name": "Enchanted Garden",
+          "location": "Whitefield",
+          "rating": 4.3,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "Enchanted Garden, rated 4.3, serves Continental dishes and highlights mocktails and other beverages, giving a non‑alcoholic drinks alternative for groups. Its cost for two (₹1400) still fits the \"over ₹600\" budget.",
+          "caveats": "No explicit mention of a strong alcoholic drinks menu; it leans more toward mocktails."
+        }
+      ]
+    },
+    {
+      "id": "kengeri-japanese-romantic",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "5 of 5"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [
+        "Widened budget from high to medium or high",
+        "Lowered minimum rating from 4.5 to 4.0",
+        "Widened the search from Kengeri to nearby places in Zomato's Kalyan Nagar area",
+        "Dropped the cuisine filter (Japanese); places serving it are still ranked higher"
+      ],
+      "candidate_count": 99,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 2747,
+      "usage": {
+        "prompt_tokens": 3923,
+        "completion_tokens": 879,
+        "reasoning_tokens": 288
+      },
+      "summary": "The top pick is Teburu for its Japanese offerings and solid rating. The remaining selections—AB's, Zamindar, Brewklyn Microbrewery, and OKI—are high‑budget venues with strong ratings and good ambience, though they do not specifically serve Japanese or guarantee a romantic setting.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "42ce2eabc5",
+          "name": "Teburu",
+          "location": "Kalyan Nagar",
+          "rating": 4.4,
+          "cost_for_two": 800,
+          "source": "llm",
+          "explanation": "Teburu offers Japanese alongside Asian and Chinese dishes, matching the user's original cuisine preference. Its rating of 4.4 (above the relaxed 4.0 threshold) and cost for two of ₹800 satisfy the high‑budget requirement, and it is located in Kalyan Nagar, the relaxed area.",
+          "caveats": "No specific mention of a romantic ambience in reviews."
+        },
+        {
+          "rank": 2,
+          "id": "cfee43876b",
+          "name": "AB's - Absolute Barbecues",
+          "location": "Kalyan Nagar",
+          "rating": 4.7,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "AB's - Absolute Barbecues scores a strong 4.7 rating with many votes (1,697) and a cost for two of ₹1,400, comfortably above the high‑budget level. While it serves European and Mediterranean cuisine, it is still a top‑rated venue in Kalyan Nagar suitable for a special outing.",
+          "caveats": "Does not serve Japanese and no explicit romantic setting noted."
+        },
+        {
+          "rank": 3,
+          "id": "9ef015e0f7",
+          "name": "Zamindar",
+          "location": "Kalyan Nagar",
+          "rating": 4.6,
+          "cost_for_two": 800,
+          "source": "llm",
+          "explanation": "Zamindar has a 4.6 rating, 376 votes and a cost for two of ₹800, meeting the budget and rating criteria. It is a popular casual‑dining spot in Kalyan Nagar, offering a pleasant ambience for a couple.",
+          "caveats": "Cuisine is Indian rather than Japanese; romantic vibe not directly referenced."
+        },
+        {
+          "rank": 4,
+          "id": "341465b19b",
+          "name": "Brewklyn Microbrewery",
+          "location": "Kalyan Nagar",
+          "rating": 4.4,
+          "cost_for_two": 2000,
+          "source": "llm",
+          "explanation": "Brewklyn Microbrewery holds a 4.4 rating with a large vote count (2,392) and a high cost for two of ₹2,000, fitting the high‑budget request. Its microbrewery setting can be a unique, intimate experience for a date night.",
+          "caveats": "No Japanese menu and no specific romantic ambience mentioned."
+        },
+        {
+          "rank": 5,
+          "id": "60e40fe20a",
+          "name": "OKI",
+          "location": "Kammanahalli",
+          "rating": 4.5,
+          "cost_for_two": 1200,
+          "source": "llm",
+          "explanation": "OKI offers a 4.5 rating, 435 votes and a cost for two of ₹1,200, aligning with the high‑budget and relaxed rating criteria. Its diverse Asian menu includes several upscale dishes suitable for a couple’s dinner.",
+          "caveats": "Japanese dishes are not listed; romantic atmosphere not confirmed."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "scenarios": 5,
+    "passed": 3,
+    "pass_rate": 0.6,
+    "check_pass_rates": {
+      "cites_data": 1.0,
+      "explanation_length": 1.0,
+      "in_candidates": 1.0,
+      "llm_answered": 1.0,
+      "mapped_extras": 0.667,
+      "no_prompt_leak": 1.0,
+      "pick_count": 1.0,
+      "plain_text": 1.0,
+      "relaxation_mentioned": 1.0,
+      "respects_filters": 1.0,
+      "summary_present": 1.0,
+      "unmapped_extras": 0.5
+    },
+    "fallbacks": 0,
+    "outside_candidates": 0,
+    "avg_latency_ms": 3776,
+    "avg_prompt_tokens": 3474,
+    "avg_completion_tokens": 771,
+    "avg_reasoning_tokens": 219
+  }
+}
