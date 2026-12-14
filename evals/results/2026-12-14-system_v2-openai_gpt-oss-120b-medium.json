@@ -8,7 +8,7 @@
     "scenarios_file": "scenarios.yaml",
     "started": "2026-12-14 12:16:05"
   },
-  "complete": false,
+  "complete": true,
   "scenarios": [
     {
       "id": "indiranagar-italian-family",
@@ -2449,32 +2449,207 @@
         }
       ],
       "dropped_ids": []
+    },
+    {
+      "id": "koramangala-top-8-outdoor",
+      "passed": true,
+      "checks": [
+        {
+          "name": "llm_answered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "in_candidates",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "respects_filters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "pick_count",
+          "passed": true,
+          "detail": "8 of 8"
+        },
+        {
+          "name": "explanation_length",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cites_data",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mapped_extras",
+          "passed": null,
+          "detail": "no mapped extras"
+        },
+        {
+          "name": "unmapped_extras",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relaxation_mentioned",
+          "passed": null,
+          "detail": "no relaxations"
+        },
+        {
+          "name": "plain_text",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_prompt_leak",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rupees_only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "summary_present",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "relaxations": [],
+      "candidate_count": 57,
+      "candidates_sent": 20,
+      "fallback_reason": null,
+      "error": null,
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 8411,
+      "usage": {
+        "prompt_tokens": 4307,
+        "completion_tokens": 2159,
+        "reasoning_tokens": 1194
+      },
+      "summary": "The eight recommendations span the highest‑rated venues in Koramangala, from Asian buffet and dessert parlors to a microbrewery and popular cafe. All meet the 4.3+ rating threshold and offer diverse cuisines and price points, though none provide confirmed outdoor seating. They are ranked by rating, vote strength and overall appeal.",
+      "picks": [
+        {
+          "rank": 1,
+          "id": "a830da8ed7",
+          "name": "Asia Kitchen By Mainland China",
+          "location": "Koramangala 5th Block",
+          "rating": 4.9,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Asia Kitchen By Mainland China boasts a 4.9 rating from 2,256 votes and a moderate cost of ₹1,500 for two. Its Asian menu highlights noodles, chicken dim sum and jumbo prawns, making it a top‑rated casual‑dining option in Koramangala. The high rating and strong vote count indicate consistent quality.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 2,
+          "id": "e1f7e5dbb3",
+          "name": "Belgian Waffle Factory",
+          "location": "Koramangala 5th Block",
+          "rating": 4.9,
+          "cost_for_two": 400,
+          "source": "llm",
+          "explanation": "Belgian Waffle Factory also has a 4.9 rating (201 votes) with a very affordable ₹400 cost for two, specializing in desserts like Oreo and Nutella waffles. As a dedicated dessert parlor, it attracts sweet‑tooth diners seeking a casual treat. Its high rating makes it a reliable choice.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 3,
+          "id": "6d288d2377",
+          "name": "Biergarten",
+          "location": "Koramangala 5th Block",
+          "rating": 4.8,
+          "cost_for_two": 2100,
+          "source": "llm",
+          "explanation": "Biergarten rates 4.8 from 524 votes and offers a premium experience at ₹2,100 for two, featuring a microbrewery setting with craft beer, pizza and nachos. Review snippets praise its great ambience and extensive menu, suitable for a relaxed outing. The combination of rating and unique brew‑house vibe ranks it highly.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 4,
+          "id": "5682a1945c",
+          "name": "Truffles",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 900,
+          "source": "llm",
+          "explanation": "Truffles has a 4.7 rating backed by 14,726 votes, the highest vote count among candidates, and costs only ₹900 for two. Its cafe‑casual format serves burgers, pasta and cocktails, appealing to a broad crowd. The massive popularity and solid rating place it among the top picks.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 5,
+          "id": "6ba43ae797",
+          "name": "The Black Pearl",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 1400,
+          "source": "llm",
+          "explanation": "The Black Pearl carries a 4.7 rating from 10,550 votes with a ₹1,400 price point, offering a buffet with North Indian, European and Mediterranean dishes. Signature items like chocolate lollipop and sangria are highlighted in reviews, indicating a festive dining experience. Strong rating and vote volume make it a standout.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 6,
+          "id": "05c4a3b6c0",
+          "name": "Chianti",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 1500,
+          "source": "llm",
+          "explanation": "Chianti rates 4.7 with 4,872 votes and a ₹1,500 cost for two, focusing on Italian cuisine such as pasta, tiramisu and barbeque chicken pizza. Reviews praise its food and service, and the casual‑dining setting is well‑liked. High rating and consistent praise earn it a spot.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 7,
+          "id": "9c5fb97c12",
+          "name": "House Of Commons",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 1000,
+          "source": "llm",
+          "explanation": "House Of Commons also has a 4.7 rating (4,470 votes) at ₹1,000 for two, known for its bar atmosphere, cocktails and happy‑hour deals. Review excerpts mention tasty food and a lively pub vibe, which suits social gatherings. Its good rating and reasonable price keep it in the top tier.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        },
+        {
+          "rank": 8,
+          "id": "0bbd28775e",
+          "name": "ECHOES Koramangala",
+          "location": "Koramangala 5th Block",
+          "rating": 4.7,
+          "cost_for_two": 750,
+          "source": "llm",
+          "explanation": "ECHOES Koramangala holds a 4.7 rating from 3,220 votes, costing ₹750 for two, and blends café and casual‑dining styles with dishes like pasta, mezze platter and momos. Customer feedback highlights its unique decor and enjoyable ambience. The solid rating and affordable price make it a strong choice.",
+          "caveats": "No explicit evidence of outdoor seating in the data."
+        }
+      ],
+      "dropped_ids": []
     }
   ],
   "summary": {
-    "scenarios": 17,
-    "passed": 10,
-    "pass_rate": 0.588,
+    "scenarios": 18,
+    "passed": 11,
+    "pass_rate": 0.611,
     "check_pass_rates": {
       "cites_data": 1.0,
-      "explanation_length": 0.882,
+      "explanation_length": 0.889,
       "in_candidates": 1.0,
       "llm_answered": 1.0,
       "mapped_extras": 1.0,
       "no_prompt_leak": 1.0,
-      "pick_count": 0.941,
+      "pick_count": 0.944,
       "plain_text": 1.0,
       "relaxation_mentioned": 0.875,
       "respects_filters": 1.0,
       "rupees_only": 1.0,
       "summary_present": 1.0,
-      "unmapped_extras": 0.667
+      "unmapped_extras": 0.7
     },
     "fallbacks": 0,
     "outside_candidates": 0,
-    "avg_latency_ms": 6396,
-    "avg_prompt_tokens": 3835,
-    "avg_completion_tokens": 2093,
-    "avg_reasoning_tokens": 1568
+    "avg_latency_ms": 6508,
+    "avg_prompt_tokens": 3861,
+    "avg_completion_tokens": 2097,
+    "avg_reasoning_tokens": 1547
   }
 }

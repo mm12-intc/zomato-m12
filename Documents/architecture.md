@@ -587,10 +587,8 @@ A scenario passes when every check that applies to it passes. The checks are heu
 |---|---|---|---|---|
 | `system_v1` / `gpt-oss-120b` / `low` | 10/18 (56%) | 0 | 2.9 s | 3,599 / 808 |
 | `system_v1` / `gpt-oss-20b` / `medium` | 11/18 (61%) | 1 | 2.8 s | 3,624 / 1,954 |
-| `system_v2` / `gpt-oss-120b` / `medium` | 10/17 (59%)¹ | 0 | 6.4 s | 3,835 / 2,093 |
+| `system_v2` / `gpt-oss-120b` / `medium` | 11/18 (61%) | 0 | 6.5 s | 3,861 / 2,097 |
 | **`system_v2` / `gpt-oss-20b` / `medium`** | **14/18 (78%)** | **0** | **3.3 s** | **3,861 / 2,332** |
-
-¹ 17 of 18 scenarios: the free tier's daily token limit stopped the run before the last one. Even if it passes, the run stays below `gpt-oss-20b`'s 78%.
 
 - **No pick fell outside the candidate set** in any run, and every pick met the filters in force.
 - **`system_v2`** was written after reading the v1 outputs, which claimed qualities the data didn't show (family-friendly, fast service, good for groups) without a caveat, once wrote a price in euros, and sometimes returned too few picks. It adds rules on evidence for extras and on rupees. On `gpt-oss-20b` it raised the pass rate from 61% to 78%.
