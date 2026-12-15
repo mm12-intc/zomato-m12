@@ -48,19 +48,20 @@ flowchart LR
 
 **Tasks**
 
-- [ ] Create the folder layout from architecture §7 (`src/restaurant_recs/`, `tests/`, `evals/`, `prompts/`, `data/raw/`, `data/processed/`).
-- [ ] Create `pyproject.toml` with the dependencies: `datasets`, `pandas`, `pyarrow`, `pydantic>=2`, `pydantic-settings`, `groq`, `streamlit`, `pyyaml`; dev: `pytest`, `ruff`.
-- [ ] Create a virtual environment and run `pip install -e ".[dev]"`.
-- [ ] Add `.gitignore` entries: `.env`, `data/raw/`, `data/processed/*.parquet`, `.venv/`, `__pycache__/`.
-- [ ] Write `config.py` with a `Settings` class (pydantic-settings):
+- [x] Create the folder layout from architecture §7 (`src/restaurant_recs/`, `tests/`, `evals/`, `prompts/`, `data/raw/`, `data/processed/`).
+- [x] Create `pyproject.toml` with the dependencies: `datasets`, `pandas`, `pyarrow`, `pydantic>=2`, `pydantic-settings`, `groq`, `streamlit`, `pyyaml`; dev: `pytest`, `ruff`.
+- [x] Create a virtual environment and run `pip install -e ".[dev]"`.
+  - *As built:* the environment lives outside OneDrive (`~\venvs\restaurant-recs`) because of Windows' path-length limit; see the README.
+- [x] Add `.gitignore` entries: `.env`, `data/raw/`, `data/processed/*.parquet`, `.venv/`, `__pycache__/`.
+- [x] Write `config.py` with a `Settings` class (pydantic-settings):
   - `groq_api_key` (secret), `llm_model = "openai/gpt-oss-120b"`, `llm_reasoning_effort = "medium"`
   - `budget_low_max`, `budget_medium_max` (set to 300 / 600 in Phase 1 from the data)
   - `min_candidates = 8`, `top_k_candidates = 20`, `default_top_n = 5`
   - `data_dir`, `prompt_version = "system_v1"`
-- [ ] Write `.env.example` with the non-secret settings above (no keys).
-- [ ] Set up credentials: `GROQ_API_KEY` as a user environment variable or in `.env`.
-- [ ] Smoke test: a short script that sends "Say hello" to the configured Groq model and prints the reply.
-- [ ] Initialise git and make the first commit.
+- [x] Write `.env.example` with the non-secret settings above (no keys).
+- [x] Set up credentials: `GROQ_API_KEY` as a user environment variable or in `.env`.
+- [x] Smoke test: a short script that sends "Say hello" to the configured Groq model and prints the reply.
+- [x] Initialise git and make the first commit.
 
 **Exit criteria**
 
@@ -76,28 +77,28 @@ flowchart LR
 **Tasks**
 
 1. **Explore first** (notebook or scratch script, not committed as product code):
-   - [ ] Load with `datasets.load_dataset("ManikaSaini/zomato-restaurant-recommendation", split="train")`.
-   - [ ] Confirm the 17 columns and about 51.7k rows.
-   - [ ] List the distinct values of `listed_in(city)` and `location` to confirm the data is Bangalore-only.
-   - [ ] Count the distinct `rate` values (expect "NEW", "-", "x.x/5" and "x.x /5").
-   - [ ] Print the distribution of `approx_cost(for two people)`: min, max, 40th and 80th percentiles.
-   - [ ] Count duplicates on `(name, address)`.
+   - [x] Load with `datasets.load_dataset("ManikaSaini/zomato-restaurant-recommendation", split="train")`.
+   - [x] Confirm the 17 columns and about 51.7k rows.
+   - [x] List the distinct values of `listed_in(city)` and `location` to confirm the data is Bangalore-only.
+   - [x] Count the distinct `rate` values (expect "NEW", "-", "x.x/5" and "x.x /5").
+   - [x] Print the distribution of `approx_cost(for two people)`: min, max, 40th and 80th percentiles.
+   - [x] Count duplicates on `(name, address)`.
 2. **Cleaning functions** in `ingestion/cleaning.py`, each a small pure function:
-   - [ ] `parse_rating(str) -> float | None`
-   - [ ] `parse_cost(str) -> int | None`
-   - [ ] `split_list(str) -> list[str]` (comma split, strip, drop empties and duplicates; keep original spelling, see E1.33)
-   - [ ] `parse_yes_no(str) -> bool`
-   - [ ] `parse_reviews(str, max_reviews=3, max_chars=300) -> list[str]`: use `ast.literal_eval` inside try/except, strip "RATED" prefixes, and return `[]` on failure
-   - [ ] `budget_tier(cost, low_max, medium_max) -> "low" | "medium" | "high" | None`
-   - [ ] `make_restaurant_id(name, address) -> str` (first 10 hex chars of SHA-1)
+   - [x] `parse_rating(str) -> float | None`
+   - [x] `parse_cost(str) -> int | None`
+   - [x] `split_list(str) -> list[str]` (comma split, strip, drop empties and duplicates; keep original spelling, see E1.33)
+   - [x] `parse_yes_no(str) -> bool`
+   - [x] `parse_reviews(str, max_reviews=3, max_chars=300) -> list[str]`: use `ast.literal_eval` inside try/except, strip "RATED" prefixes, and return `[]` on failure
+   - [x] `budget_tier(cost, low_max, medium_max) -> "low" | "medium" | "high" | None`
+   - [x] `make_restaurant_id(name, address) -> str` (first 10 hex chars of SHA-1)
 3. **Pipeline** in `ingestion/build.py`:
-   - [ ] Select and rename columns to the `Restaurant` schema (architecture §5.1); drop `url`, `phone`, `menu_item`.
-   - [ ] Apply the cleaning functions.
-   - [ ] Deduplicate: group by lower-cased `(name, address)`, keep the row with the most votes, and merge `listing_types`.
-   - [ ] Validate each row against the `Restaurant` Pydantic model. Log and count rows that fail; don't crash.
-   - [ ] Write `data/processed/restaurants.parquet`.
-   - [ ] Write `data/processed/lookups.json`: sorted locations, sorted cuisines (each with a restaurant count), and the budget cut-offs used.
-   - [ ] Print a summary: rows in, rows after dedup, rows dropped, null-rating count, tier counts.
+   - [x] Select and rename columns to the `Restaurant` schema (architecture §5.1); drop `url`, `phone`, `menu_item`.
+   - [x] Apply the cleaning functions.
+   - [x] Deduplicate: group by lower-cased `(name, address)`, keep the row with the most votes, and merge `listing_types`.
+   - [x] Validate each row against the `Restaurant` Pydantic model. Log and count rows that fail; don't crash.
+   - [x] Write `data/processed/restaurants.parquet`.
+   - [x] Write `data/processed/lookups.json`: sorted locations, sorted cuisines (each with a restaurant count), and the budget cut-offs used.
+   - [x] Print a summary: rows in, rows after dedup, rows dropped, null-rating count, tier counts.
 4. **Set the budget cut-offs:** compare the 40th and 80th percentiles from step 1 with the defaults (500 / 1,200). Update `config.py` if they differ a lot.
 5. **Models** in `models.py`: the `Restaurant` class.
 6. **Repository** in `repository.py`: `load_restaurants()` (reads the Parquet once), `get_locations()`, `get_cuisines()`.
@@ -292,17 +293,22 @@ flowchart LR
 
 **Tasks**
 
-- [ ] Cache identical requests: hash of normalised `UserPreferences`, about 10 minutes, in memory.
-- [ ] Structured logging per request: preferences, candidate count, relaxations, prompt version, model, effort, latency, token usage, dropped IDs, fallback used.
-- [ ] README:
+- [x] Cache identical requests: hash of normalised `UserPreferences`, about 10 minutes, in memory.
+  - *As built:* `cache.py`. The key also covers prompt version, model, effort and data build; fallback and empty results aren't cached; LRU of 256 entries (architecture §9).
+- [x] Structured logging per request: preferences, candidate count, relaxations, prompt version, model, effort, latency, token usage, dropped IDs, fallback used.
+  - *As built:* one `recommendation {json}` line per request; the extras text is logged only as its length and parsed signals (architecture §10).
+- [x] README:
   - What the project does and a screenshot.
   - Setup: install, `GROQ_API_KEY`, ingestion, run.
   - Config options.
   - Known limits: Bangalore-only data, ratings as of the dataset snapshot.
   - How to run tests and evals.
-- [ ] Run `ruff` and `pytest` and check that both pass.
-- [ ] Record a short demo (or a set of screenshots) covering a normal query, a relaxed query and the fallback.
-- [ ] Note future extensions (architecture §12) as GitHub issues or a TODO list.
+- [x] Run `ruff` and `pytest` and check that both pass.
+- [x] Record a short demo (or a set of screenshots) covering a normal query, a relaxed query and the fallback.
+  - *Done:* `docs/screenshots/`, taken by `scripts/take_screenshots.py` from the running app.
+- [x] Note future extensions (architecture §12) as GitHub issues or a TODO list.
+  - *Done:* `TODO.md`, which also lists the quality gaps the evaluation found.
+- [x] *Added during the demo:* retry once when Groq rejects the model's JSON (400 `json_validate_failed`), which `gpt-oss-20b` hit in the eval and in the demo (`LLM_GENERATION_RETRIES`).
 
 **Exit criteria**
 
@@ -313,10 +319,11 @@ flowchart LR
 
 ## Definition of Done (whole project)
 
-- [ ] The dataset is loaded from Hugging Face, cleaned, deduplicated and stored.
-- [ ] The user can enter location, budget, cuisine, minimum rating and extra preferences.
-- [ ] Code filters the data, and the LLM ranks and explains it using a designed, versioned prompt.
-- [ ] Results show name, cuisine, rating, estimated cost and an AI explanation, plus a summary.
-- [ ] Invented restaurants can't reach the user; facts shown always come from the dataset.
-- [ ] The app still works (with templated explanations) when the LLM is unavailable.
-- [ ] Unit tests and the scenario eval pass; the README explains setup and limits.
+- [x] The dataset is loaded from Hugging Face, cleaned, deduplicated and stored.
+- [x] The user can enter location, budget, cuisine, minimum rating and extra preferences.
+- [x] Code filters the data, and the LLM ranks and explains it using a designed, versioned prompt.
+- [x] Results show name, cuisine, rating, estimated cost and an AI explanation, plus a summary.
+- [x] Invented restaurants can't reach the user; facts shown always come from the dataset.
+- [x] The app still works (with templated explanations) when the LLM is unavailable.
+- [x] Unit tests and the scenario eval pass; the README explains setup and limits.
+  - *Note:* all unit tests pass. The scenario eval passes 14 of 18 scenarios (78%) with the defaults, and never shows a restaurant from outside the shortlist; the 4 failures are listed under Known limits in the README and in `TODO.md`.

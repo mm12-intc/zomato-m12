@@ -4,18 +4,25 @@ retrieve -> (nothing found: stop, no LLM) -> build prompt -> LLM ranks -> valida
 -> join facts from the dataset -> top up if short. If the LLM fails, the top
 candidates by pre-score are shown with explanations built from the data.
 
+Repeat questions are answered from an in-memory cache (cache.py), and every request
+writes one JSON log line (`recommendation {...}`) for monitoring (architecture §10).
+
 Manual check: python scripts/try_recommend.py
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from collections.abc import Sequence
 from functools import lru_cache
 from typing import Protocol
 
+from restaurant_recs import repository
+from restaurant_recs.cache import ResponseCache, cache_key
 from restaurant_recs.config import Settings, get_settings
+from restaurant_recs.extras import parse_extras
 from restaurant_recs.llm import GroqRanker, LLMResponse, LLMUnavailable
 from restaurant_recs.models import (
     RankedPick,
@@ -106,16 +113,34 @@ class Recommender:
         retriever: Retriever | None = None,
         ranker: Ranker | None = None,
         settings: Settings | None = None,
+        cache: ResponseCache | None = None,
+        data_version: str | None = None,
     ) -> None:
+        """`cache` defaults to one built from the settings (None when switched off).
+        `data_version` goes into the cache key; it defaults to the data build id when the
+        real data is used."""
         self.settings = settings or get_settings()
         self.system_prompt = load_system_prompt(self.settings)  # fail at start-up (E3.07)
-        self.retriever = retriever or get_retriever()
+        if retriever is None:
+            retriever = get_retriever()
+            data_version = data_version or repository.load_lookups().get("build_id")
+        self.retriever = retriever
         self.ranker = ranker or GroqRanker(self.settings)
+        self.cache = cache if cache is not None else ResponseCache.from_settings(self.settings)
+        self.data_version = data_version
 
     def recommend(self, prefs: UserPreferences) -> RecommendationResult:
         """Raises InvalidPreferenceError for an unknown location or cuisine; every LLM
         problem is handled here and shows up as `fallback_reason`."""
         started = time.perf_counter()
+        key = cache_key(prefs, self.settings, self.data_version) if self.cache is not None else None
+        if key is not None and (hit := self.cache.get(key)) is not None:
+            result = hit.model_copy(
+                update={"cached": True, "latency_ms": round((time.perf_counter() - started) * 1000)}
+            )
+            self._log(result, prefs, request_id=None)
+            return result
+
         retrieval = self.retriever.retrieve(prefs)
         common = {
             "relaxations": retrieval.relaxations,
@@ -127,9 +152,11 @@ class Recommender:
             return round((time.perf_counter() - started) * 1000)
 
         if retrieval.is_empty:  # nothing to rank: never call the LLM (E2.29)
-            return RecommendationResult(
+            result = RecommendationResult(
                 recommendations=[], summary=None, model=None, latency_ms=elapsed(), **common
             )
+            self._log(result, prefs, request_id=None)
+            return result
 
         restaurants = retrieval.restaurants  # best pre-score first
         message = build_user_message(
@@ -198,30 +225,51 @@ class Recommender:
             latency_ms=elapsed(),
             **common,
         )
+        if key is not None:
+            self.cache.put(key, result)  # fallback and empty results are never stored
         self._log(result, prefs, request_id=response.request_id)
         return result
 
-    def _log(self, result: RecommendationResult, prefs: UserPreferences, request_id: str | None):
+    def _log(
+        self, result: RecommendationResult, prefs: UserPreferences, request_id: str | None
+    ) -> None:
+        log.info("recommendation %s", json.dumps(self.log_record(result, prefs, request_id)))
+
+    def log_record(
+        self, result: RecommendationResult, prefs: UserPreferences, request_id: str | None
+    ) -> dict:
+        """One structured record per request (architecture §10).
+
+        The extras text may hold personal details ("for my wife's birthday"), so only its
+        length and the signals read from it are logged (E6.10). Nothing from the settings
+        is logged, so the API key can't leak (E6.11). Missing values are null (E6.12).
+        """
         usage = result.usage
-        log.info(
-            "recommend location=%s matched=%d sent=%d picks=%d relaxations=%d prompt=%s "
-            "model=%s effort=%s fallback=%s dropped=%d tokens_in=%s tokens_out=%s "
-            "latency_ms=%d request=%s",
-            prefs.location,
-            result.candidate_count,
-            result.candidates_sent,
-            len(result.recommendations),
-            len(result.relaxations),
-            result.prompt_version,
-            result.model or self.settings.llm_model,
-            self.settings.llm_reasoning_effort,
-            result.fallback_reason,
-            len(result.dropped_ids),
-            usage.prompt_tokens if usage else None,
-            usage.completion_tokens if usage else None,
-            result.latency_ms,
-            request_id,
-        )
+        return {
+            "location": prefs.location,
+            "budget": prefs.budget,
+            "cuisines": prefs.cuisines,
+            "min_rating": prefs.min_rating,
+            "top_n": prefs.top_n,
+            "extras_chars": len(prefs.extras),
+            "extras_signals": sorted(str(s) for s in parse_extras(prefs.extras)),
+            "candidate_count": result.candidate_count,
+            "candidates_sent": result.candidates_sent,
+            "relaxations": result.relaxations,
+            "picks": len(result.recommendations),
+            "llm_picks": sum(r.source == "llm" for r in result.recommendations),
+            "prompt_version": result.prompt_version,
+            "model": result.model,
+            "effort": self.settings.llm_reasoning_effort,
+            "fallback_reason": result.fallback_reason,
+            "dropped_ids": result.dropped_ids,
+            "tokens_in": usage.prompt_tokens if usage else None,
+            "tokens_out": usage.completion_tokens if usage else None,
+            "reasoning_tokens": usage.reasoning_tokens if usage else None,
+            "latency_ms": result.latency_ms,
+            "cached": result.cached,
+            "request_id": request_id,
+        }
 
 
 @lru_cache(maxsize=1)

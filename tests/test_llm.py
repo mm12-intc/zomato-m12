@@ -164,3 +164,62 @@ def test_no_key_is_a_config_problem_not_a_crash():
         GroqRanker(settings()).rank("system", MESSAGE)
     assert caught.value.reason == "config"
     assert "GROQ_API_KEY" in str(caught.value)
+
+
+# ------------------------------------------------------------------ bad JSON from the model
+
+
+def json_failure():
+    response = httpx.Response(400, request=REQUEST, headers={"x-request-id": "req_json"})
+    body = {
+        "error": {
+            "message": "Failed to validate JSON. Please adjust your prompt.",
+            "type": "invalid_request_error",
+            "code": "json_validate_failed",
+        }
+    }
+    return groq.BadRequestError("Error code: 400", response=response, body=body)
+
+
+class SequenceClient(FakeClient):
+    """Returns (or raises) each outcome in turn."""
+
+    def __init__(self, *outcomes):
+        super().__init__(None)
+        self.outcomes = list(outcomes)
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+def test_rejected_json_is_asked_again_once():
+    client = SequenceClient(json_failure(), completion())
+    response = GroqRanker(settings(), client=client).rank("system", MESSAGE)
+    assert len(client.calls) == 2
+    assert [p.restaurant_id for p in response.recommendation.picks] == ["aaa", "bbb"]
+
+
+def test_rejected_json_twice_is_invalid_output():
+    client = SequenceClient(json_failure(), json_failure())
+    with pytest.raises(LLMUnavailable) as caught:
+        GroqRanker(settings(), client=client).rank("system", MESSAGE)
+    assert caught.value.reason == "invalid_output" and caught.value.request_id == "req_json"
+    assert len(client.calls) == 2
+
+
+def test_no_second_try_when_switched_off():
+    client = SequenceClient(json_failure())
+    with pytest.raises(LLMUnavailable):
+        GroqRanker(settings(llm_generation_retries=0), client=client).rank("system", MESSAGE)
+    assert len(client.calls) == 1
+
+
+def test_other_bad_requests_are_not_retried():  # E3.26
+    client = SequenceClient(status_error(groq.BadRequestError, 400))
+    with pytest.raises(LLMUnavailable) as caught:
+        GroqRanker(settings(), client=client).rank("system", MESSAGE)
+    assert caught.value.reason == "api_error" and len(client.calls) == 1

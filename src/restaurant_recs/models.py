@@ -135,6 +135,7 @@ class RecommendationResult(BaseModel):
     dropped_ids: list[str] = Field(default_factory=list)
     usage: LLMUsage | None = None
     latency_ms: int
+    cached: bool = Field(False, description="Reused from the response cache")
 
     @property
     def is_empty(self) -> bool:

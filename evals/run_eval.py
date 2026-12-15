@@ -115,7 +115,10 @@ def save(path: Path, data: dict) -> None:
 
 def run(args: argparse.Namespace) -> int:
     settings = Settings(
-        llm_model=args.model, llm_reasoning_effort=args.effort, prompt_version=args.prompt
+        llm_model=args.model,
+        llm_reasoning_effort=args.effort,
+        prompt_version=args.prompt,
+        cache_ttl_seconds=0,  # every scenario must reach the model
     )
     scenarios = load_scenarios(Path(args.scenarios))
     if args.only:

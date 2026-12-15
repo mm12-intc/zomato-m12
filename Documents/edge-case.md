@@ -235,7 +235,7 @@ This document lists the edge cases for every phase in [implementation-plan.md](i
 | E3.24 | Connection error or timeout (network down, proxy) | Deterministic fallback | U (mock) / M | P1 |
 | E3.25 | 401 / 403 (bad or expired credentials) | Fallback for the user **and** a loud configuration error in the log; not reported as a temporary failure | U (mock) | P1 |
 | E3.26 | 400 invalid request (bad parameter, beta header not accepted) | A bug: fallback for the user, error log including the request ID | U (mock) | P2 |
-| E3.27 | Model declines or answers off-task (Groq has no explicit refusal signal) | The reply has no valid picks or doesn't parse: validator and deterministic fallback handle it; log the raw `finish_reason` | U (mock) | P2 |
+| E3.27 | Model declines or answers off-task (Groq has no explicit refusal signal) | The reply has no valid picks or doesn't parse: validator and deterministic fallback handle it; log the raw `finish_reason`. *As built:* when Groq rejects the output with a 400 `json_validate_failed`, the client asks once more first (`LLM_GENERATION_RETRIES`) | U (mock) | P2 |
 | E3.28 | 400 "Generated JSON does not match the expected schema" (possible in best-effort mode; strict mode shouldn't produce it) | Log with the request ID; deterministic fallback. Keep `strict: True`, and keep the schemas strict-compatible (all fields required, `additionalProperties: false`) | U (mock) | P2 |
 | E3.29 | `finish_reason == "length"`: output cut off (reasoning tokens count toward `max_completion_tokens`), so parsing fails | Log it; deterministic fallback. If it happens often, raise `max_completion_tokens`, lower reasoning effort or shorten explanations | U (mock) | P2 |
 | E3.32 | Very slow response (tens of seconds) | Set an SDK timeout suited to a web UI (e.g., 60 s). The spinner stays up; on timeout, fall back | M | P2 |
@@ -311,6 +311,8 @@ This document lists the edge cases for every phase in [implementation-plan.md](i
 ---
 
 ## Phase 6: Polish and Hand-off
+
+*As built:* E6.01–E6.05 and E6.10–E6.12 are covered by `tests/test_cache.py`; E6.20–E6.22 by the README.
 
 ### 6a. Response Caching
 

@@ -176,10 +176,17 @@ def how_we_picked(prefs: UserPreferences, result: RecommendationResult) -> None:
                 if usage and usage.prompt_tokens and usage.completion_tokens
                 else ""
             )
+            if result.cached:
+                timing = (
+                    f"; reused from an identical request in the last "
+                    f"{settings.cache_ttl_seconds / 60:.0f} minutes"
+                )
+            else:
+                timing = f" in {result.latency_ms / 1000:.1f} s{tokens}"
             st.caption(
                 fmt.plain(
                     f"Ranked by {result.model} (reasoning effort {settings.llm_reasoning_effort}, "
-                    f"prompt {result.prompt_version}) in {result.latency_ms / 1000:.1f} s{tokens}."
+                    f"prompt {result.prompt_version}){timing}."
                 )
             )
         else:

@@ -43,8 +43,14 @@ def frame(rows):
 
 def settings(**kw):
     """Settings without the local .env, so tests never see a real key."""
-    values = {"min_candidates": 1, "top_k_candidates": 20, "default_top_n": 1, **kw}
-    return Settings(_env_file=None, groq_api_key=None, **values)
+    values = {
+        "groq_api_key": None,
+        "min_candidates": 1,
+        "top_k_candidates": 20,
+        "default_top_n": 1,
+        **kw,
+    }
+    return Settings(_env_file=None, **values)
 
 
 def retriever(rows, **kw):

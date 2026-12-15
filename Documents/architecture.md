@@ -375,7 +375,8 @@ result = LLMRecommendation.model_validate_json(choice.message.content)
 | `LLM_MODEL` | `openai/gpt-oss-20b` | Chosen in Phase 5: it passed more eval scenarios than `openai/gpt-oss-120b` and answered in about half the time (§8). Both support strict JSON-schema output, as does `qwen/qwen3.8-27b`. Swapping is a config change; re-run the evals when you do |
 | `LLM_REASONING_EFFORT` | `medium` | Ranking 20 items is moderate reasoning. Try `low` if latency matters and quality holds on the test set (§8). Reasoning tokens are billed even though `include_reasoning=False` hides them |
 | Temperature | API default | Groq's reasoning guide suggests 0.5–0.7; tune only if the evals show repetition or incoherence |
-| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | 60 s / 2 | The SDK already retries 429/5xx; don't add a second retry loop |
+| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_RETRIES` | 60 s / 2 | The SDK already retries 429/5xx; don't add a second retry loop for those |
+| `LLM_GENERATION_RETRIES` | 1 | Groq sometimes rejects the model's output with a 400 `json_validate_failed`. That depends on the sampled output, not the request, and the SDK doesn't retry 400s, so the client asks once more. Added in Phase 6 after `gpt-oss-20b` hit it in the eval and in the demo |
 | `LLM_MAX_COMPLETION_TOKENS` | 4000 | Reasoning tokens count toward it. A first real call with 20 candidates used about 2.7k (most of it reasoning), so 3,000 was too tight |
 | `PROMPT_CHAR_BUDGET` | 12000 | Keeps prompt + output under the free tier's 8,000 tokens per minute |
 | System prompt | Sent as a `system` message | Groq's reasoning guide advises putting instructions in the user message for some reasoning models. If Phase 5 shows rules being ignored, try merging the system prompt into the user message |
@@ -388,7 +389,8 @@ Groq lists the full set of models available to a key at `GET /openai/v1/models`.
 |---|---|
 | `groq.AuthenticationError` / `PermissionDeniedError` (401/403) | Configuration problem: log loudly, show the deterministic fallback (§5.8) |
 | `groq.RateLimitError` (after SDK retries) | Show the deterministic fallback with a "high demand" notice. Groq keys have per-minute request and token limits, so expect this under load |
-| `groq.APIStatusError` (other 4xx/5xx, including a 400 schema-validation error) | Log, show the deterministic fallback |
+| 400 `json_validate_failed` (the model's JSON failed Groq's schema check) | Ask once more (`LLM_GENERATION_RETRIES`); if it fails again, show the deterministic fallback |
+| `groq.APIStatusError` (other 4xx/5xx) | Log, show the deterministic fallback |
 | `groq.APIConnectionError` | Log, show the deterministic fallback |
 | `finish_reason != "stop"` (e.g. `length`) | The output was cut off: log it, show the deterministic fallback |
 | Pydantic validation error | Should not happen in strict mode. If it does, log and fall back |
@@ -518,18 +520,25 @@ restaurant-recs/
 │   ├── retrieval.py             # filters, relaxation, pre-score, top-K
 │   ├── prompting.py             # prompt builder
 │   ├── llm.py                   # Groq client wrapper
-│   ├── recommender.py           # orchestration, validation, fallback
+│   ├── recommender.py           # orchestration, validation, fallback, request log
+│   ├── cache.py                 # in-memory cache for repeat requests (Phase 6)
+│   ├── evaluation.py            # automated eval checks (Phase 5)
 │   └── ui/
-│       └── app.py               # Streamlit app
+│       ├── app.py               # Streamlit app
+│       └── formatting.py        # display helpers
 ├── tests/
 │   ├── test_cleaning.py
 │   ├── test_retrieval.py
 │   ├── test_prompting.py
 │   ├── test_recommender.py      # LLM mocked
+│   ├── test_cache.py            # cache and request log
 │   └── fixtures/sample_rows.csv
-└── evals/
-    ├── scenarios.yaml           # preference sets + expectations
-    └── run_eval.py
+├── evals/
+│   ├── scenarios.yaml           # preference sets + expectations
+│   ├── run_eval.py
+│   └── results/                 # one JSON file per eval run
+├── scripts/                     # smoke test, try_recommend, take_screenshots
+└── docs/screenshots/            # demo screenshots used in the README
 ```
 
 Run locally:
@@ -618,6 +627,8 @@ A scenario passes when every check that applies to it passes. The checks are heu
 
 **Caching identical requests:** key on a hash of the normalised `UserPreferences` and keep results in memory for about 10 minutes. Repeated demo queries then cost nothing.
 
+*As built (`cache.py`):* the key is a SHA-256 of the normalised preferences (location, cuisines and extras lower-cased with spacing collapsed, cuisines sorted) plus the prompt version, model, reasoning effort and data build id, so a change to any of them misses the cache. Entries live for `CACHE_TTL_SECONDS` (600) in an LRU of `CACHE_MAX_ENTRIES` (256), shared by all app sessions. Fallback and empty results are never stored, so AI answers return as soon as Groq recovers. A reused answer is marked `cached` and the app says so. The eval runner switches the cache off.
+
 ---
 
 ## 10. Security and Reliability
@@ -626,7 +637,8 @@ A scenario passes when every check that applies to it passes. The checks are heu
 - **Prompt injection:** review text is written by the public. It is wrapped in tags, and the system prompt says to treat it as data. Because output is limited to candidate IDs plus text, and facts are joined from the dataset, a malicious review can at worst affect one explanation's wording.
 - **Hallucination control:** only known IDs are accepted, displayed facts come from the dataset, and the prompt says "say so instead of assuming".
 - **Graceful degradation:** every LLM failure path leads to the deterministic fallback, never to a blank page.
-- **Logging:** for each request, log the preferences, candidate count, relaxations, prompt version, model, latency, token usage and dropped IDs. Do not log personal data; there isn't any in v1.
+- **Logging:** for each request, log the preferences, candidate count, relaxations, prompt version, model, latency, token usage and dropped IDs. Do not log personal data.
+  - *As built:* one line per request, `recommendation {json}`, from `recommender.py`, including empty results and cache hits. It also records reasoning effort, reasoning tokens, how many picks came from the LLM, the fallback reason and Groq's request ID. The extras text may contain personal details, so only its length and the signals parsed from it are logged. Nothing from the settings is logged, so the key can't leak; missing values are logged as null.
 
 ---
 

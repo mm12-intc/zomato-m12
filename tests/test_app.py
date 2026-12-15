@@ -121,3 +121,13 @@ def test_empty_state(app, monkeypatch):  # E4.16
     assert "No restaurants match" in texts(app.warning)
     assert "Lowered minimum rating" in texts(app.markdown)
     assert "lower the minimum rating" in texts(app.markdown)
+
+
+def test_cached_answer_is_labelled(app, monkeypatch):
+    rec = Recommendation(
+        rank=1, restaurant=to_restaurant(make_row("Cafe")), explanation="Good.", source="llm"
+    )
+    result = fake_result([rec], model="openai/gpt-oss-20b", cached=True)
+    monkeypatch.setattr(recommender.Recommender, "recommend", lambda self, prefs: result)
+    submit(app)
+    assert "reused from an identical request in the last 10 minutes" in texts(app.caption)

@@ -91,6 +91,23 @@ def _usage(response: Any) -> LLMUsage:
     )
 
 
+GENERATION_FAILURE_CODES = {"json_validate_failed"}
+GENERATION_FAILURE_TEXT = ("failed to generate json", "failed to validate json")
+
+
+def is_generation_failure(exc: Exception) -> bool:
+    """Groq's 400 when the model's output broke the JSON schema. It depends on the
+    sampled output, not the request, so asking again usually works."""
+    if getattr(exc, "status_code", None) != 400:
+        return False
+    body = getattr(exc, "body", None)
+    error = body.get("error", body) if isinstance(body, dict) else None
+    code = error.get("code") if isinstance(error, dict) else None
+    return code in GENERATION_FAILURE_CODES or any(
+        text in str(exc).casefold() for text in GENERATION_FAILURE_TEXT
+    )
+
+
 class GroqRanker:
     """Ranks candidates with a Groq model. Pass `client` to use a stand-in in tests."""
 
@@ -115,43 +132,72 @@ class GroqRanker:
     def rank(self, system_prompt: str, message: UserMessage) -> LLMResponse:
         s = self.settings
         started = time.perf_counter()
-        try:
-            response = self._get_client().chat.completions.create(
-                model=s.llm_model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": message.text},
-                ],
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": SCHEMA_NAME,
-                        "strict": True,
-                        "schema": strict_schema(candidate_ids=message.candidate_ids),
-                    },
-                },
-                reasoning_effort=s.llm_reasoning_effort,
-                include_reasoning=False,
-                max_completion_tokens=s.llm_max_completion_tokens,
-            )
-        # Most specific first: auth and permission problems need an operator, not a retry.
-        except (groq.AuthenticationError, groq.PermissionDeniedError, groq.NotFoundError) as exc:
-            log.error("Groq configuration error (check key and LLM_MODEL): %s", exc)
-            raise LLMUnavailable("config", str(exc), _request_id(exc)) from exc
-        except groq.RateLimitError as exc:
-            log.warning("Groq rate limit after retries: %s", exc)
-            raise LLMUnavailable("rate_limit", str(exc), _request_id(exc)) from exc
-        except groq.APIStatusError as exc:
-            log.error("Groq API error %s (request %s): %s", exc.status_code, _request_id(exc), exc)
-            raise LLMUnavailable("api_error", str(exc), _request_id(exc)) from exc
-        except groq.APIConnectionError as exc:  # includes timeouts
-            log.warning("Groq connection failed: %s", exc)
-            raise LLMUnavailable("connection", str(exc)) from exc
-        except groq.GroqError as exc:
-            log.error("Groq client error: %s", exc)
-            raise LLMUnavailable("config", str(exc)) from exc
+        attempts = 1 + s.llm_generation_retries
+        for attempt in range(1, attempts + 1):
+            try:
+                response = self._create(system_prompt, message)
+                break
+            except groq.BadRequestError as exc:
+                if not is_generation_failure(exc):
+                    raise self._unavailable(exc) from exc
+                if attempt == attempts:
+                    log.error(
+                        "LLM output failed Groq's JSON check %d times (request %s)",
+                        attempts,
+                        _request_id(exc),
+                    )
+                    raise LLMUnavailable("invalid_output", str(exc), _request_id(exc)) from exc
+                log.warning("LLM output failed Groq's JSON check; asking again (E3.27)")
+            except groq.GroqError as exc:
+                raise self._unavailable(exc) from exc
 
         latency_ms = round((time.perf_counter() - started) * 1000)
+        return self._parse(response, latency_ms)
+
+    def _create(self, system_prompt: str, message: UserMessage) -> Any:
+        s = self.settings
+        return self._get_client().chat.completions.create(
+            model=s.llm_model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": message.text},
+            ],
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": SCHEMA_NAME,
+                    "strict": True,
+                    "schema": strict_schema(candidate_ids=message.candidate_ids),
+                },
+            },
+            reasoning_effort=s.llm_reasoning_effort,
+            include_reasoning=False,
+            max_completion_tokens=s.llm_max_completion_tokens,
+        )
+
+    @staticmethod
+    def _unavailable(exc: Exception) -> LLMUnavailable:
+        """Map a Groq error to one LLMUnavailable. Most specific first: auth and
+        permission problems need an operator, not a retry."""
+        if isinstance(
+            exc, (groq.AuthenticationError, groq.PermissionDeniedError, groq.NotFoundError)
+        ):
+            log.error("Groq configuration error (check key and LLM_MODEL): %s", exc)
+            return LLMUnavailable("config", str(exc), _request_id(exc))
+        if isinstance(exc, groq.RateLimitError):
+            log.warning("Groq rate limit after retries: %s", exc)
+            return LLMUnavailable("rate_limit", str(exc), _request_id(exc))
+        if isinstance(exc, groq.APIStatusError):
+            log.error("Groq API error %s (request %s): %s", exc.status_code, _request_id(exc), exc)
+            return LLMUnavailable("api_error", str(exc), _request_id(exc))
+        if isinstance(exc, groq.APIConnectionError):  # includes timeouts
+            log.warning("Groq connection failed: %s", exc)
+            return LLMUnavailable("connection", str(exc))
+        log.error("Groq client error: %s", exc)
+        return LLMUnavailable("config", str(exc))
+
+    def _parse(self, response: Any, latency_ms: int) -> LLMResponse:
+        s = self.settings
         request_id = getattr(response, "id", None)
         choice = response.choices[0] if response.choices else None
         finish_reason = getattr(choice, "finish_reason", None)

@@ -24,6 +24,10 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.5",
 ]
+# Only for scripts/take_screenshots.py; drives an installed Edge or Chrome.
+screenshots = [
+    "playwright>=1.45",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     llm_model: str = "openai/gpt-oss-20b"
     llm_reasoning_effort: ReasoningEffort = "medium"
     llm_timeout_seconds: float = Field(60.0, gt=0)
+    # Extra tries when Groq rejects the model's JSON (a 400 that depends on the sampled
+    # output, so asking again usually works). The SDK's own retries don't cover it.
+    llm_generation_retries: int = Field(1, ge=0)
     llm_max_retries: int = Field(2, ge=0, le=5)  # the SDK's own retries on 429 / 5xx
     # Reasoning tokens count toward this cap, so it must leave room for them (E3.29).
     llm_max_completion_tokens: int = Field(4000, ge=500)
@@ -45,6 +48,11 @@ class Settings(BaseSettings):
     min_candidates: int = Field(8, ge=1)
     top_k_candidates: int = Field(20, ge=1)
     default_top_n: int = Field(5, ge=1, le=10)
+
+    # Response cache (architecture §9): the same question within the TTL reuses the
+    # answer instead of calling the LLM again. CACHE_TTL_SECONDS=0 switches it off.
+    cache_ttl_seconds: float = Field(600.0, ge=0)
+    cache_max_entries: int = Field(256, ge=0)
 
     # Source dataset. The revision is pinned so an upstream change can't silently alter
     # the data; update it on purpose after checking the new version.
