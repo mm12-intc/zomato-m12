@@ -7,3 +7,43 @@ address = "localhost"
 
 [browser]
 gatherUsageStats = false
+
+# Dark theme from the Stitch design (stitch_bangalore_restaurant_finder/code.html).
+# Finer details (header, budget cards, welcome tiles, result cards) are in
+# src/restaurant_recs/ui/theme.css.
+[theme]
+base = "dark"
+primaryColor = "#FF8A3D"
+backgroundColor = "#0F1115"
+secondaryBackgroundColor = "#1A1E27"
+textColor = "#E8EAED"
+borderColor = "#2A2F3A"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "8px"
+buttonRadius = "8px"
+font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap, sans-serif"
+codeFont = "Fira Code:https://fonts.googleapis.com/css2?family=Fira+Code&display=swap, monospace"
+headingFontWeights = 600
+linkColor = "#FF8A3D"
+grayColor = "#9AA0A6"
+grayTextColor = "#9AA0A6"
+orangeColor = "#FF8A3D"
+orangeTextColor = "#FF8A3D"
+orangeBackgroundColor = "#321200"
+greenColor = "#2EC4B6"
+greenTextColor = "#2EC4B6"
+greenBackgroundColor = "#112829"
+yellowColor = "#FBBF24"
+yellowTextColor = "#FBBF24"
+yellowBackgroundColor = "#2A210F"
+blueColor = "#60A5FA"
+blueTextColor = "#60A5FA"
+blueBackgroundColor = "#132238"
+redColor = "#F87171"
+redTextColor = "#F87171"
+redBackgroundColor = "#2D1418"
+
+[theme.sidebar]
+backgroundColor = "#151820"
+secondaryBackgroundColor = "#1A1E27"

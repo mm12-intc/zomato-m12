@@ -85,9 +85,14 @@ def ask(page: Page, base_url: str, q: Query) -> None:
     sidebar = page.locator('[data-testid="stSidebar"]')
 
     choose(page, "Location", q.location)
+    chips = page.locator(".st-key-cuisine_pills")
     for cuisine in q.cuisines:
-        choose(page, "Cuisine", cuisine)
-        page.keyboard.press("Escape")
+        chip = chips.get_by_role("button", name=cuisine, exact=True)
+        if chip.count():  # popular cuisines are chips; the rest are in "More cuisines"
+            chip.click()
+        else:
+            choose(page, "More cuisines", cuisine)
+            page.keyboard.press("Escape")
     if q.budget:
         sidebar.get_by_text(q.budget, exact=False).first.click()
     if q.min_rating_steps:

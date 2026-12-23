@@ -37,9 +37,9 @@ def app(monkeypatch):
 def submit(at, location="Indiranagar", **values):
     if location:
         at.selectbox[0].set_value(location)
-    if "cuisines" in values:
-        at.multiselect[0].set_value(values["cuisines"])
-    at.button[0].click()
+    if "cuisines" in values:  # cuisines without a chip of their own
+        at.multiselect(key="cuisine_more").set_value(values["cuisines"])
+    at.sidebar.button[0].click()  # "Get recommendations"; the welcome tiles are buttons too
     at.run()
     assert not at.exception
     return at
@@ -121,6 +121,26 @@ def test_empty_state(app, monkeypatch):  # E4.16
     assert "No restaurants match" in texts(app.warning)
     assert "Lowered minimum rating" in texts(app.markdown)
     assert "lower the minimum rating" in texts(app.markdown)
+
+
+def test_welcome_tile_fills_form_and_chips_join_more_box(app, monkeypatch):
+    asked = []
+
+    def fake_recommend(self, prefs):
+        asked.append(prefs)
+        return fake_result([])
+
+    monkeypatch.setattr(recommender.Recommender, "recommend", fake_recommend)
+    app.button(key="preset-coffee-pick").click()
+    app.run()
+    assert not app.exception
+    assert not asked  # a tile fills the form, it doesn't search
+    assert app.pills(key="cuisine_pills").value == ["Cafe"]
+    assert app.text_input(key="extras").value == "good filter coffee"
+
+    submit(app, cuisines=["Italian"])
+    assert asked[-1].cuisines == ["Cafe", "Italian"]
+    assert asked[-1].extras == "good filter coffee"
 
 
 def test_cached_answer_is_labelled(app, monkeypatch):

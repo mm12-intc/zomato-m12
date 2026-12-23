@@ -1,0 +1,335 @@
+/* Design details from the Stitch mockup (stitch_bangalore_restaurant_finder) that
+   .streamlit/config.toml can't express. Colours, fonts and radii come from the theme
+   there; this file only shapes layout. The .st-key-NAME classes come from the key=
+   given to containers and widgets in app.py. Static CSS only: no user or data text.
+   Never write an angle bracket followed by a letter in this file, even in a comment:
+   Streamlit's HTML sanitizer then drops the whole stylesheet. */
+
+:root {
+  --rf-primary: #ff8a3d;
+  --rf-primary-hover: #ff9d5c;
+  --rf-primary-container: #321200;
+  --rf-on-primary: #0f1115;
+  --rf-on-primary-container: #ffdbc9;
+  --rf-secondary: #2ec4b6;
+  --rf-secondary-container: #112829;
+  --rf-card: #1a1e27;
+  --rf-outline: #2a2f3a;
+  --rf-outline-hover: #3b4252;
+  --rf-muted: #9aa0a6;
+}
+
+/* ---------------------------------------------------------------- page frame */
+
+[data-testid="stHeader"] {
+  background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 60rem;
+  padding: 3rem 3rem 2rem;
+}
+
+/* ---------------------------------------------------------------- app header */
+
+.st-key-app-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rf-outline);
+  margin-bottom: 1.5rem;
+}
+
+.st-key-app-header h1 {
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.st-key-brand-icon {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 12px;
+  background: var(--rf-primary-container);
+  border: 1px solid rgb(255 138 61 / 40%);
+  color: var(--rf-primary);
+  align-items: center;
+  justify-content: center;
+}
+
+/* Material icons written as :material/NAME: in markdown, centred in a tinted box. */
+.st-key-brand-icon [data-testid="stElementContainer"],
+[class*="st-key-preset-"][class*="-icon"] [data-testid="stElementContainer"] {
+  width: auto;
+}
+
+.st-key-brand-icon p,
+[class*="st-key-preset-"][class*="-icon"] p {
+  margin: 0;
+  line-height: 1;
+}
+
+.st-key-brand-icon span[role="img"] {
+  font-size: 24px;
+  line-height: 1;
+  vertical-align: middle !important;
+  color: var(--rf-primary);
+}
+
+.st-key-app-header .stMarkdownBadge {
+  border: 1px solid rgb(46 196 182 / 30%);
+  border-radius: 9999px !important;
+  padding: 2px 12px;
+  font-size: 12px !important;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.st-key-sidebar-intro h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  padding: 0;
+}
+
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Budget: each option is a full-width card; the chosen one is tinted orange. */
+.st-key-budget,
+.st-key-budget [data-testid="stRadio"],
+.st-key-budget [data-testid="stRadioGroup"],
+.st-key-budget [data-testid="stRadioGroup"] > div {
+  width: 100% !important;
+}
+
+.st-key-budget [data-testid="stRadioGroup"] {
+  gap: 4px;
+}
+
+.st-key-budget [data-testid="stRadioOption"] {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--rf-card);
+  border: 1px solid var(--rf-outline);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.st-key-budget [data-testid="stRadioOption"]:hover {
+  border-color: var(--rf-outline-hover);
+}
+
+.st-key-budget [data-testid="stRadioOption"][data-selected="true"],
+.st-key-budget [data-testid="stRadioOption"]:has(input:checked) {
+  background: var(--rf-primary-container);
+  border-color: var(--rf-primary);
+  color: var(--rf-on-primary-container);
+}
+
+/* Cuisine chips: fully rounded, solid orange when picked. */
+.st-key-cuisine_pills button[aria-pressed="false"],
+.st-key-cuisine_pills button[aria-pressed="true"] {
+  border-radius: 9999px;
+  min-height: 32px;
+  padding: 4px 16px;
+}
+
+.st-key-cuisine_pills button[aria-pressed="false"] {
+  color: var(--rf-muted);
+}
+
+.st-key-cuisine_pills button[aria-pressed="false"]:hover {
+  color: inherit;
+  border-color: var(--rf-outline-hover);
+}
+
+.st-key-cuisine_pills button[aria-pressed="true"] {
+  background: var(--rf-primary) !important;
+  border-color: var(--rf-primary) !important;
+  color: var(--rf-on-primary) !important;
+}
+
+.st-key-cuisine_pills button[aria-pressed="true"] p {
+  color: var(--rf-on-primary);
+}
+
+/* Location: a pin inside the search box, as in the design. */
+.st-key-location input[role="combobox"] {
+  padding-left: 36px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239AA0A6'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+  background-size: 18px 18px;
+}
+
+/* Primary buttons: dark text on orange, as in the design. */
+[data-testid="stBaseButton-primaryFormSubmit"],
+[data-testid="stBaseButton-primary"] {
+  min-height: 44px;
+  color: var(--rf-on-primary);
+  font-weight: 600;
+}
+
+[data-testid="stBaseButton-primaryFormSubmit"] p,
+[data-testid="stBaseButton-primary"] p {
+  font-weight: 600;
+}
+
+[data-testid="stBaseButton-primaryFormSubmit"]:hover,
+[data-testid="stBaseButton-primary"]:hover {
+  background: var(--rf-primary-hover);
+  border-color: var(--rf-primary-hover);
+  color: var(--rf-on-primary);
+}
+
+/* ---------------------------------------------------------------- welcome */
+
+.st-key-welcome h2 {
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.25px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.st-key-welcome [data-testid="stMarkdownContainer"] p {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--rf-muted);
+  max-width: 65ch;
+}
+
+/* Preset tiles: a card whose whole surface is one button (laid over it). */
+[class*="st-key-preset-"][class*="-tile"] {
+  position: relative;
+  height: 100%;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--rf-card);
+  border: 1px solid var(--rf-outline);
+  gap: 16px;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[class*="st-key-preset-"][class*="-tile"]:hover {
+  transform: translateY(-2px);
+  border-color: rgb(255 138 61 / 50%);
+}
+
+[class*="st-key-preset-"][class*="-tile"]:has(button:focus-visible) {
+  outline: 2px solid var(--rf-primary);
+  outline-offset: 2px;
+}
+
+[class*="st-key-preset-"][class*="-icon"] {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+  background: var(--rf-primary-container);
+  align-items: center;
+  justify-content: center;
+}
+
+[class*="st-key-preset-"][class*="-icon"] span[role="img"] {
+  font-size: 24px;
+  vertical-align: middle !important;
+  color: var(--rf-primary);
+}
+
+[class*="st-key-preset-"].st-key-preset-cafe-icon {
+  background: var(--rf-secondary-container);
+}
+
+[class*="st-key-preset-"].st-key-preset-cafe-icon span[role="img"] {
+  color: var(--rf-secondary) !important;
+}
+
+[class*="st-key-preset-"][class*="-text"] {
+  gap: 4px;
+}
+
+[class*="st-key-preset-"][class*="-text"] [data-testid="stMarkdownContainer"] p {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+[class*="st-key-preset-"][class*="-text"] [data-testid="stCaptionContainer"] p {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--rf-muted);
+}
+
+/* The tile's button covers the card and shows nothing itself. */
+[class*="st-key-preset-"][class*="-pick"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+[class*="st-key-preset-"][class*="-pick"] button {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: transparent;
+  cursor: pointer;
+}
+
+[class*="st-key-preset-"][class*="-pick"] button:focus,
+[class*="st-key-preset-"][class*="-pick"] button:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+
+[class*="st-key-preset-"][class*="-pick"] button p {
+  color: transparent;
+}
+
+/* ---------------------------------------------------------------- results */
+
+[class*="st-key-card-"] {
+  border-radius: 16px;
+  background: var(--rf-card);
+  padding: 20px 24px;
+}
+
+[class*="st-key-card-"] h4 {
+  font-size: 18px;
+  line-height: 26px;
+  padding: 0 0 4px;
+}
+
+.st-key-results-heading h3 {
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.25px;
+}
+
+/* ---------------------------------------------------------------- footnote */
+
+.st-key-footnote {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rf-outline);
+}
+
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] {
+    padding: 2rem 1rem;
+  }
+
+  .st-key-app-header h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
