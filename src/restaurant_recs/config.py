@@ -67,7 +67,11 @@ class Settings(BaseSettings):
     prompts_dir: Path = PROJECT_ROOT / "prompts"
     prompt_version: str = "system_v2"
 
-    @field_validator("groq_api_key", mode="before")
+    # Web API only (Documents/deployment.md §3.7): when set, /api/recommend needs this
+    # code in the X-Access-Code header, so a public URL can't spend the Groq quota.
+    access_code: SecretStr | None = None
+
+    @field_validator("groq_api_key", "access_code", mode="before")
     @classmethod
     def _blank_key_is_missing(cls, value: object) -> object:
         # `GROQ_API_KEY=` copied from .env.example means "not set", not an empty key.

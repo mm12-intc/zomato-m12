@@ -8,21 +8,32 @@ version = "0.1.0"
 description = "AI-powered restaurant recommendations from the Zomato dataset, ranked and explained by an LLM on Groq."
 readme = "README.md"
 requires-python = ">=3.11"
+# What the web API needs at runtime. Vercel installs exactly this list
+# (Documents/deployment.md), so keep heavy, local-only packages in the groups below.
 dependencies = [
-    "datasets>=2.19",
+    "fastapi>=0.115",
     "groq>=1.0",
     "pandas>=2.2",
     "pyarrow>=15",
     "pydantic>=2.6",
     "pydantic-settings>=2.2",
     "pyyaml>=6.0",
-    "streamlit>=1.35",
 ]
 
 [project.optional-dependencies]
+# The local Streamlit app: streamlit run src/restaurant_recs/ui/app.py
+ui = [
+    "streamlit>=1.35",
+]
+# The data build: python -m restaurant_recs.ingestion.build
+build = [
+    "datasets>=2.19",
+]
 dev = [
+    "httpx>=0.27",
     "pytest>=8.0",
     "ruff>=0.5",
+    "uvicorn>=0.30",
 ]
 # Only for scripts/take_screenshots.py; drives an installed Edge or Chrome.
 screenshots = [

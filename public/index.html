@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bangalore Restaurant Finder</title>
+  <meta name="description" content="Find restaurants in Bangalore that fit your taste and budget. Choose a neighbourhood and your preferences, and an AI picks and explains the best matches.">
+  <meta name="theme-color" content="#0F1115">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;display=block">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to results</a>
+  <div class="layout">
+    <!-- Preferences form -->
+    <aside class="sidebar" aria-label="Your preferences">
+      <div class="intro">
+        <h2 class="title-md">What are you looking for?</h2>
+        <p class="muted body-sm" id="intro-text">Filter Bangalore spots, then let AI rank your top picks.</p>
+      </div>
+
+      <form id="preferences" class="form" novalidate>
+        <div class="field" id="access-field" hidden>
+          <label for="access-code" class="label">Access code</label>
+          <input id="access-code" class="input" type="password" autocomplete="off" spellcheck="false">
+          <p class="muted body-sm">This site is private. Ask the owner for the code.</p>
+        </div>
+
+        <div class="field">
+          <label for="location" class="label" id="location-label">Location</label>
+          <div class="combo">
+            <span class="icon combo-pin" aria-hidden="true">location_on</span>
+            <input id="location" class="input input-with-icon" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="Choose a Bangalore neighbourhood"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="location-list">
+            <button type="button" class="combo-toggle" id="location-toggle" tabindex="-1" aria-label="Show neighbourhoods">
+              <span class="icon" aria-hidden="true">expand_more</span>
+            </button>
+            <ul id="location-list" class="combo-list" role="listbox" aria-labelledby="location-label" hidden></ul>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">Budget for two</legend>
+          <div class="budget-options" id="budget-options"></div>
+        </fieldset>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="label" id="cuisine-label">Cuisine</span>
+            <span class="muted body-sm" id="cuisine-status">Any cuisine</span>
+          </div>
+          <div class="chips" id="cuisine-chips" role="group" aria-labelledby="cuisine-label"></div>
+          <div class="combo">
+            <input id="more-cuisines" class="input" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="More cuisines" aria-label="More cuisines"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="more-list">
+            <button type="button" class="combo-toggle" id="more-toggle" tabindex="-1" aria-label="Show more cuisines">
+              <span class="icon" aria-hidden="true">expand_more</span>
+            </button>
+            <ul id="more-list" class="combo-list" role="listbox" aria-label="More cuisines" hidden></ul>
+          </div>
+          <ul class="tags" id="more-tags" aria-label="Other cuisines you chose"></ul>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="min-rating" class="label">Minimum rating</label>
+            <span class="value"><span class="icon icon-fill" aria-hidden="true">star</span><span id="min-rating-value">3.5</span></span>
+          </div>
+          <input id="min-rating" class="range" type="range" min="0" max="5" step="0.5" value="3.5" aria-describedby="min-rating-help">
+          <p class="muted body-sm" id="min-rating-help">Set to 0 to include new places that have no rating yet.</p>
+        </div>
+
+        <div class="field">
+          <label for="extras" class="label">Anything else?</label>
+          <input id="extras" class="input" type="text" maxlength="500" autocomplete="off"
+                 placeholder="e.g. family-friendly, quick service, outdoor seating" aria-describedby="extras-count">
+          <span class="counter" id="extras-count">0 / 500</span>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="top-n" class="label">Number of results</label>
+            <span class="value" id="top-n-value">5</span>
+          </div>
+          <input id="top-n" class="range" type="range" min="3" max="10" step="1" value="5">
+        </div>
+
+        <button type="submit" class="button-primary" id="submit">Get recommendations</button>
+        <p class="sr-only" id="form-status" role="status"></p>
+      </form>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main" id="main" tabindex="-1">
+      <div class="content">
+        <header class="app-header">
+          <div class="brand">
+            <div class="brand-icon"><span class="icon" aria-hidden="true">restaurant</span></div>
+            <h1 class="headline-lg">Bangalore Restaurant Finder</h1>
+          </div>
+          <span class="badge"><span class="icon" aria-hidden="true">auto_awesome</span>Powered by AI · Bangalore only</span>
+        </header>
+
+        <div class="alert alert-error" id="error" role="alert" hidden></div>
+
+        <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
+          <div class="welcome-text">
+            <h2 id="welcome-heading" class="headline-md">Find restaurants in Bangalore that fit your taste and budget.</h2>
+            <p class="muted body-lg" id="welcome-body">Choose a neighbourhood and your preferences on the left. We search Bangalore's restaurants, and an AI picks and explains the best matches.</p>
+          </div>
+          <div class="tiles">
+            <button type="button" class="tile" data-cuisine="South Indian">
+              <span class="tile-icon"><span class="icon" aria-hidden="true">bakery_dining</span></span>
+              <span class="tile-title">Dosa</span>
+              <span class="tile-text">Crisp benne &amp; masala dosas across old-school darshinis</span>
+            </button>
+            <button type="button" class="tile" data-cuisine="Cafe" data-extras="good filter coffee">
+              <span class="tile-icon"><span class="icon" aria-hidden="true">local_cafe</span></span>
+              <span class="tile-title">Coffee</span>
+              <span class="tile-text">Strong brass-tumbler filter kaapi &amp; single-estate brews</span>
+            </button>
+            <button type="button" class="tile" data-cuisine="Biryani">
+              <span class="tile-icon"><span class="icon" aria-hidden="true">rice_bowl</span></span>
+              <span class="tile-title">Biryani</span>
+              <span class="tile-text">Fragrant donne, Ambur &amp; Hyderabadi handi classics</span>
+            </button>
+            <button type="button" class="tile" data-cuisine="Cafe">
+              <span class="tile-icon tile-icon-teal"><span class="icon" aria-hidden="true">storefront</span></span>
+              <span class="tile-title">Cafe</span>
+              <span class="tile-text">Tree-lined garden patios, bakeries &amp; quiet work spots</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="loading" id="loading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Finding restaurants…</span>
+        </div>
+
+        <section id="results" class="results" aria-live="polite" hidden></section>
+      </div>
+
+      <footer class="footnote">
+        <p class="muted body-sm">Data: a Zomato snapshot of Bangalore restaurants (Hugging Face). Ratings and prices may have changed since.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

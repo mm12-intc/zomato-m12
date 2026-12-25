@@ -1,4 +1,5 @@
-"""Text helpers for the Streamlit UI. Pure functions, so they're easy to test.
+"""Text helpers for the Streamlit UI and the web API. Pure functions, so they're easy
+to test, and both front ends show the same wording.
 
 Everything from the dataset or the LLM is shown as plain text: `plain` escapes
 markdown, LaTeX and bare links (E4.20, E4.21). Streamlit already escapes HTML unless
@@ -14,9 +15,13 @@ from restaurant_recs.config import Settings
 from restaurant_recs.models import (
     BudgetTier,
     FallbackReason,
+    RecommendationResult,
     Restaurant,
     UserPreferences,
 )
+
+# Shown as chips in the form, as in the design; the rest go in "More cuisines".
+FEATURED_CUISINES = ("South Indian", "North Indian", "Chinese", "Cafe", "Biryani", "Desserts")
 
 _MARKDOWN_CHARS = re.compile(r"([\\`*_{}\[\]()#+\-.!|<>~$:])")
 _LINK_START = re.compile(r"(?i)\b(https?)(://)|\b(www)(\.)")
@@ -111,6 +116,30 @@ def filters_summary(prefs: UserPreferences, settings: Settings) -> list[tuple[st
         ("Minimum rating", f"{prefs.min_rating:.1f}" if prefs.min_rating else "Any"),
         ("Additional preferences", prefs.extras or "None"),
     ]
+
+
+def ranking_text(result: RecommendationResult, settings: Settings) -> str:
+    """The "How we picked these" line on who ranked the list, how long it took, and
+    whether the answer was reused from the cache."""
+    if not result.model:
+        return f"AI ranking unavailable ({result.fallback_reason})."
+    usage = result.usage
+    tokens = (
+        f", {usage.prompt_tokens:,} tokens in / {usage.completion_tokens:,} out"
+        if usage and usage.prompt_tokens and usage.completion_tokens
+        else ""
+    )
+    if result.cached:
+        timing = (
+            f"; reused from an identical request in the last "
+            f"{settings.cache_ttl_seconds / 60:.0f} minutes"
+        )
+    else:
+        timing = f" in {result.latency_ms / 1000:.1f} s{tokens}"
+    return (
+        f"Ranked by {result.model} (reasoning effort {settings.llm_reasoning_effort}, "
+        f"prompt {result.prompt_version}){timing}."
+    )
 
 
 def bullet_list(items: Sequence[str]) -> str:

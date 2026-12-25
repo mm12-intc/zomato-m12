@@ -73,11 +73,7 @@ LOCATIONS = [item["name"] for item in lookups["locations"] if item["rated"] > 0]
 CUISINES = [item["name"] for item in lookups["cuisines"]]
 BUDGETS = [None, "low", "medium", "high"]
 # Shown as chips, as in the design; every other cuisine is in the "More cuisines" box.
-FEATURED_CUISINES = [
-    c
-    for c in ("South Indian", "North Indian", "Chinese", "Cafe", "Biryani", "Desserts")
-    if c in CUISINES
-]
+FEATURED_CUISINES = [c for c in fmt.FEATURED_CUISINES if c in CUISINES]
 OTHER_CUISINES = [c for c in CUISINES if c not in FEATURED_CUISINES]
 
 
@@ -281,28 +277,7 @@ def how_we_picked(prefs: UserPreferences, result: RecommendationResult) -> None:
         )
         if result.relaxations:
             st.markdown("**Filters we loosened:**\n" + fmt.bullet_list(result.relaxations))
-        if result.model:
-            usage = result.usage
-            tokens = (
-                f", {usage.prompt_tokens:,} tokens in / {usage.completion_tokens:,} out"
-                if usage and usage.prompt_tokens and usage.completion_tokens
-                else ""
-            )
-            if result.cached:
-                timing = (
-                    f"; reused from an identical request in the last "
-                    f"{settings.cache_ttl_seconds / 60:.0f} minutes"
-                )
-            else:
-                timing = f" in {result.latency_ms / 1000:.1f} s{tokens}"
-            st.caption(
-                fmt.plain(
-                    f"Ranked by {result.model} (reasoning effort {settings.llm_reasoning_effort}, "
-                    f"prompt {result.prompt_version}){timing}."
-                )
-            )
-        else:
-            st.caption(fmt.plain(f"AI ranking unavailable ({result.fallback_reason})."))
+        st.caption(fmt.plain(fmt.ranking_text(result, settings)))
 
 
 def results(prefs: UserPreferences, result: RecommendationResult) -> None:

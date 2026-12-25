@@ -35,7 +35,7 @@ Windows (PowerShell). Create the environment at a **short path outside OneDrive*
 py -3.12 -m venv $env:USERPROFILE\venvs\restaurant-recs
 & $env:USERPROFILE\venvs\restaurant-recs\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[ui,build,dev]"
 ```
 
 If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. In VS Code, choose this interpreter with **Python: Select Interpreter** → `~\venvs\restaurant-recs\Scripts\python.exe`.
@@ -45,8 +45,10 @@ macOS / Linux:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[ui,build,dev]"
 ```
+
+The groups add the Streamlit app (`ui`), the data build (`build`) and the test tools (`dev`). A plain `pip install -e .` installs only what the web API needs, which is what Vercel installs.
 
 Behind a corporate proxy? See [Corporate networks](#corporate-networks) first.
 
@@ -79,7 +81,7 @@ It sends one short message to the model and prints the reply, or says what's wro
 python -m restaurant_recs.ingestion.build
 ```
 
-The first run downloads the Zomato dataset (574 MB) from Hugging Face into `~/.cache/huggingface`; later runs reuse it. It writes `data/processed/restaurants.parquet` (about 4 MB) and `data/processed/lookups.json`, and prints a summary. It takes about 20–40 seconds after the download.
+The built files are already in the repository, so you only need this to rebuild them. The first run downloads the Zomato dataset (574 MB) from Hugging Face into `~/.cache/huggingface`; later runs reuse it. It writes `data/processed/restaurants.parquet` (about 4 MB) and `data/processed/lookups.json`, and prints a summary. Run the tests and commit both files after a rebuild: the Vercel deployment uses them. It takes about 20–40 seconds after the download.
 
 What the build does:
 
@@ -91,15 +93,27 @@ What the build does:
 
 The dataset version is pinned in `config.py` (`dataset_revision`), so rebuilding always gives the same result. If you skip this step, the app says the data is missing and how to build it.
 
-### 5. Run the web app
+### 5. Run the app
+
+There are two front ends over the same recommender. Run either from the project folder.
+
+**Web version** (what is deployed on Vercel; see [Documents/deployment.md](Documents/deployment.md)):
+
+```powershell
+uvicorn app:app --reload --port 8000
+```
+
+Open http://localhost:8000. The page is in `public/` and the API in `src/restaurant_recs/web/api.py`.
+
+**Streamlit version** (local only):
 
 ```powershell
 streamlit run src/restaurant_recs/ui/app.py
 ```
 
-Run it from the project folder, then open http://localhost:8501. Choose a neighbourhood and your preferences in the sidebar and press **Get recommendations**. A request takes about 3–10 seconds.
+Open http://localhost:8501. Choose a neighbourhood and your preferences in the sidebar and press **Get recommendations**. A request takes about 3–10 seconds.
 
-- **Local only.** `.streamlit/config.toml` makes the app listen on this computer only, because every request uses your Groq quota. To share it on your network on purpose, change `address` there.
+- **Local only.** Both listen on this computer only (`.streamlit/config.toml`, and uvicorn's default address), because every request uses your Groq quota. To share it on your network on purpose, change `address` there.
 - **Repeat questions are instant.** The same question within 10 minutes reuses the earlier answer without calling Groq; "How we picked these" says so.
 - **Rate limits.** Groq's free tier allows about 8,000 tokens per minute, and one request uses 5–7k. A second request within a minute may come back without AI explanations; the app says so, and trying again a minute later works.
 - **Restart after a data rebuild.** The app loads the data once, so restart it after running the build again.
@@ -111,6 +125,7 @@ Every setting has a default; change one by setting an environment variable or a 
 | Setting | Default | What it does |
 |---|---|---|
 | `GROQ_API_KEY` | — | Your Groq key (required for AI explanations) |
+| `ACCESS_CODE` | — | Web version only: when set, the page asks for this code before searching. Use it on a public deployment |
 | `LLM_MODEL` | `openai/gpt-oss-20b` | Groq model; chosen from the evaluation. `openai/gpt-oss-120b` also works |
 | `LLM_REASONING_EFFORT` | `medium` | `low`, `medium` or `high`: how much the model thinks before answering |
 | `LLM_TIMEOUT_SECONDS` | `60` | Give up on a Groq request after this long |
@@ -197,12 +212,16 @@ If the project lives in a OneDrive folder, sync can lock large generated files. 
 │   ├── recommender.py    shortlist → LLM → checks → fallback, logging
 │   ├── cache.py          cache for repeat requests
 │   ├── evaluation.py     automated checks for the scenario evaluation
-│   └── ui/               Streamlit app and display helpers
+│   ├── ui/               Streamlit app and display helpers (shared with the web API)
+│   └── web/              web API (FastAPI) for the Vercel deployment
 ├── prompts/              versioned system prompts
 ├── evals/                scenarios, evaluation runner and saved results
 ├── scripts/              smoke test, command-line recommender, screenshots
 ├── tests/                pytest tests
+├── public/               web page (HTML, CSS, JavaScript) served by Vercel's CDN
+├── app.py                Vercel entrypoint for the web API
+├── vercel.json           Vercel settings: function limits, security headers
 ├── .streamlit/           Streamlit settings (local-only server)
 ├── TODO.md               possible future work
-└── data/                 raw/ and processed/ data (git-ignored)
+└── data/                 raw/ (git-ignored) and processed/ (committed) data
 ```

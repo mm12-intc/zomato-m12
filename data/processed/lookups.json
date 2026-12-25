@@ -1,0 +1,937 @@
+{
+  "build_id": "20261213T095922Z",
+  "dataset": {
+    "name": "ManikaSaini/zomato-restaurant-recommendation",
+    "revision": "5738e9eda2fad49ad51c6e0ed26e761d9b947133"
+  },
+  "restaurant_count": 12450,
+  "budget_cutoffs": {
+    "low_max": 300,
+    "medium_max": 600
+  },
+  "locations": [
+    {
+      "name": "Banashankari",
+      "restaurants": 294,
+      "rated": 225
+    },
+    {
+      "name": "Banaswadi",
+      "restaurants": 208,
+      "rated": 147
+    },
+    {
+      "name": "Bannerghatta Road",
+      "restaurants": 474,
+      "rated": 353
+    },
+    {
+      "name": "Basavanagudi",
+      "restaurants": 211,
+      "rated": 180
+    },
+    {
+      "name": "Basaveshwara Nagar",
+      "restaurants": 105,
+      "rated": 67
+    },
+    {
+      "name": "Bellandur",
+      "restaurants": 361,
+      "rated": 272
+    },
+    {
+      "name": "Bommanahalli",
+      "restaurants": 99,
+      "rated": 55
+    },
+    {
+      "name": "Brigade Road",
+      "restaurants": 131,
+      "rated": 111
+    },
+    {
+      "name": "Brookefield",
+      "restaurants": 176,
+      "rated": 143
+    },
+    {
+      "name": "BTM",
+      "restaurants": 727,
+      "rated": 535
+    },
+    {
+      "name": "Central Bangalore",
+      "restaurants": 2,
+      "rated": 2
+    },
+    {
+      "name": "Church Street",
+      "restaurants": 57,
+      "rated": 55
+    },
+    {
+      "name": "City Market",
+      "restaurants": 45,
+      "rated": 21
+    },
+    {
+      "name": "Commercial Street",
+      "restaurants": 44,
+      "rated": 34
+    },
+    {
+      "name": "Cunningham Road",
+      "restaurants": 49,
+      "rated": 47
+    },
+    {
+      "name": "CV Raman Nagar",
+      "restaurants": 44,
+      "rated": 29
+    },
+    {
+      "name": "Domlur",
+      "restaurants": 100,
+      "rated": 76
+    },
+    {
+      "name": "East Bangalore",
+      "restaurants": 22,
+      "rated": 16
+    },
+    {
+      "name": "Ejipura",
+      "restaurants": 65,
+      "rated": 34
+    },
+    {
+      "name": "Electronic City",
+      "restaurants": 730,
+      "rated": 458
+    },
+    {
+      "name": "Frazer Town",
+      "restaurants": 192,
+      "rated": 146
+    },
+    {
+      "name": "HBR Layout",
+      "restaurants": 45,
+      "rated": 28
+    },
+    {
+      "name": "Hebbal",
+      "restaurants": 8,
+      "rated": 4
+    },
+    {
+      "name": "Hennur",
+      "restaurants": 65,
+      "rated": 48
+    },
+    {
+      "name": "Hosur Road",
+      "restaurants": 16,
+      "rated": 11
+    },
+    {
+      "name": "HSR",
+      "restaurants": 704,
+      "rated": 528
+    },
+    {
+      "name": "Indiranagar",
+      "restaurants": 524,
+      "rated": 442
+    },
+    {
+      "name": "Infantry Road",
+      "restaurants": 15,
+      "rated": 13
+    },
+    {
+      "name": "ITPL Main Road, Whitefield",
+      "restaurants": 48,
+      "rated": 35
+    },
+    {
+      "name": "Jakkur",
+      "restaurants": 1,
+      "rated": 0
+    },
+    {
+      "name": "Jalahalli",
+      "restaurants": 22,
+      "rated": 15
+    },
+    {
+      "name": "Jayanagar",
+      "restaurants": 366,
+      "rated": 306
+    },
+    {
+      "name": "Jeevan Bhima Nagar",
+      "restaurants": 77,
+      "rated": 71
+    },
+    {
+      "name": "JP Nagar",
+      "restaurants": 523,
+      "rated": 374
+    },
+    {
+      "name": "Kaggadasapura",
+      "restaurants": 58,
+      "rated": 50
+    },
+    {
+      "name": "Kalyan Nagar",
+      "restaurants": 241,
+      "rated": 192
+    },
+    {
+      "name": "Kammanahalli",
+      "restaurants": 182,
+      "rated": 130
+    },
+    {
+      "name": "Kanakapura Road",
+      "restaurants": 10,
+      "rated": 10
+    },
+    {
+      "name": "Kengeri",
+      "restaurants": 1,
+      "rated": 1
+    },
+    {
+      "name": "Koramangala",
+      "restaurants": 9,
+      "rated": 6
+    },
+    {
+      "name": "Koramangala 1st Block",
+      "restaurants": 165,
+      "rated": 113
+    },
+    {
+      "name": "Koramangala 2nd Block",
+      "restaurants": 10,
+      "rated": 8
+    },
+    {
+      "name": "Koramangala 3rd Block",
+      "restaurants": 23,
+      "rated": 19
+    },
+    {
+      "name": "Koramangala 4th Block",
+      "restaurants": 130,
+      "rated": 101
+    },
+    {
+      "name": "Koramangala 5th Block",
+      "restaurants": 266,
+      "rated": 243
+    },
+    {
+      "name": "Koramangala 6th Block",
+      "restaurants": 151,
+      "rated": 134
+    },
+    {
+      "name": "Koramangala 7th Block",
+      "restaurants": 144,
+      "rated": 130
+    },
+    {
+      "name": "Koramangala 8th Block",
+      "restaurants": 45,
+      "rated": 32
+    },
+    {
+      "name": "KR Puram",
+      "restaurants": 13,
+      "rated": 8
+    },
+    {
+      "name": "Kumaraswamy Layout",
+      "restaurants": 84,
+      "rated": 66
+    },
+    {
+      "name": "Langford Town",
+      "restaurants": 2,
+      "rated": 2
+    },
+    {
+      "name": "Lavelle Road",
+      "restaurants": 55,
+      "rated": 51
+    },
+    {
+      "name": "Magadi Road",
+      "restaurants": 23,
+      "rated": 16
+    },
+    {
+      "name": "Majestic",
+      "restaurants": 84,
+      "rated": 62
+    },
+    {
+      "name": "Malleshwaram",
+      "restaurants": 238,
+      "rated": 204
+    },
+    {
+      "name": "Marathahalli",
+      "restaurants": 683,
+      "rated": 512
+    },
+    {
+      "name": "MG Road",
+      "restaurants": 92,
+      "rated": 80
+    },
+    {
+      "name": "Mysore Road",
+      "restaurants": 13,
+      "rated": 8
+    },
+    {
+      "name": "Nagarbhavi",
+      "restaurants": 4,
+      "rated": 1
+    },
+    {
+      "name": "Nagawara",
+      "restaurants": 104,
+      "rated": 86
+    },
+    {
+      "name": "New BEL Road",
+      "restaurants": 308,
+      "rated": 220
+    },
+    {
+      "name": "North Bangalore",
+      "restaurants": 6,
+      "rated": 4
+    },
+    {
+      "name": "Old Airport Road",
+      "restaurants": 142,
+      "rated": 111
+    },
+    {
+      "name": "Old Madras Road",
+      "restaurants": 9,
+      "rated": 9
+    },
+    {
+      "name": "Peenya",
+      "restaurants": 1,
+      "rated": 1
+    },
+    {
+      "name": "Race Course Road",
+      "restaurants": 30,
+      "rated": 29
+    },
+    {
+      "name": "Rajajinagar",
+      "restaurants": 234,
+      "rated": 177
+    },
+    {
+      "name": "Rajarajeshwari Nagar",
+      "restaurants": 2,
+      "rated": 2
+    },
+    {
+      "name": "Rammurthy Nagar",
+      "restaurants": 19,
+      "rated": 15
+    },
+    {
+      "name": "Residency Road",
+      "restaurants": 81,
+      "rated": 72
+    },
+    {
+      "name": "Richmond Road",
+      "restaurants": 89,
+      "rated": 62
+    },
+    {
+      "name": "RT Nagar",
+      "restaurants": 52,
+      "rated": 40
+    },
+    {
+      "name": "Sadashiv Nagar",
+      "restaurants": 32,
+      "rated": 28
+    },
+    {
+      "name": "Sahakara Nagar",
+      "restaurants": 45,
+      "rated": 40
+    },
+    {
+      "name": "Sanjay Nagar",
+      "restaurants": 47,
+      "rated": 30
+    },
+    {
+      "name": "Sankey Road",
+      "restaurants": 13,
+      "rated": 12
+    },
+    {
+      "name": "Sarjapur Road",
+      "restaurants": 338,
+      "rated": 261
+    },
+    {
+      "name": "Seshadripuram",
+      "restaurants": 58,
+      "rated": 46
+    },
+    {
+      "name": "Shanti Nagar",
+      "restaurants": 75,
+      "rated": 49
+    },
+    {
+      "name": "Shivajinagar",
+      "restaurants": 59,
+      "rated": 32
+    },
+    {
+      "name": "South Bangalore",
+      "restaurants": 28,
+      "rated": 20
+    },
+    {
+      "name": "St. Marks Road",
+      "restaurants": 35,
+      "rated": 34
+    },
+    {
+      "name": "Thippasandra",
+      "restaurants": 72,
+      "rated": 50
+    },
+    {
+      "name": "Ulsoor",
+      "restaurants": 115,
+      "rated": 90
+    },
+    {
+      "name": "Uttarahalli",
+      "restaurants": 11,
+      "rated": 8
+    },
+    {
+      "name": "Varthur Main Road, Whitefield",
+      "restaurants": 45,
+      "rated": 30
+    },
+    {
+      "name": "Vasanth Nagar",
+      "restaurants": 54,
+      "rated": 43
+    },
+    {
+      "name": "Vijay Nagar",
+      "restaurants": 58,
+      "rated": 50
+    },
+    {
+      "name": "West Bangalore",
+      "restaurants": 4,
+      "rated": 2
+    },
+    {
+      "name": "Whitefield",
+      "restaurants": 885,
+      "rated": 631
+    },
+    {
+      "name": "Wilson Garden",
+      "restaurants": 50,
+      "rated": 33
+    },
+    {
+      "name": "Yelahanka",
+      "restaurants": 4,
+      "rated": 3
+    },
+    {
+      "name": "Yeshwantpur",
+      "restaurants": 69,
+      "rated": 64
+    }
+  ],
+  "cuisines": [
+    {
+      "name": "Afghan",
+      "restaurants": 12
+    },
+    {
+      "name": "African",
+      "restaurants": 2
+    },
+    {
+      "name": "American",
+      "restaurants": 221
+    },
+    {
+      "name": "Andhra",
+      "restaurants": 483
+    },
+    {
+      "name": "Arabian",
+      "restaurants": 247
+    },
+    {
+      "name": "Asian",
+      "restaurants": 215
+    },
+    {
+      "name": "Assamese",
+      "restaurants": 4
+    },
+    {
+      "name": "Australian",
+      "restaurants": 1
+    },
+    {
+      "name": "Awadhi",
+      "restaurants": 6
+    },
+    {
+      "name": "Bakery",
+      "restaurants": 715
+    },
+    {
+      "name": "Bar Food",
+      "restaurants": 6
+    },
+    {
+      "name": "BBQ",
+      "restaurants": 154
+    },
+    {
+      "name": "Belgian",
+      "restaurants": 2
+    },
+    {
+      "name": "Bengali",
+      "restaurants": 141
+    },
+    {
+      "name": "Beverages",
+      "restaurants": 1148
+    },
+    {
+      "name": "Bihari",
+      "restaurants": 19
+    },
+    {
+      "name": "Biryani",
+      "restaurants": 1743
+    },
+    {
+      "name": "Bohri",
+      "restaurants": 1
+    },
+    {
+      "name": "British",
+      "restaurants": 2
+    },
+    {
+      "name": "Bubble Tea",
+      "restaurants": 2
+    },
+    {
+      "name": "Burger",
+      "restaurants": 400
+    },
+    {
+      "name": "Burmese",
+      "restaurants": 7
+    },
+    {
+      "name": "Cafe",
+      "restaurants": 737
+    },
+    {
+      "name": "Cantonese",
+      "restaurants": 1
+    },
+    {
+      "name": "Charcoal Chicken",
+      "restaurants": 35
+    },
+    {
+      "name": "Chettinad",
+      "restaurants": 43
+    },
+    {
+      "name": "Chinese",
+      "restaurants": 3579
+    },
+    {
+      "name": "Coffee",
+      "restaurants": 26
+    },
+    {
+      "name": "Continental",
+      "restaurants": 943
+    },
+    {
+      "name": "Desserts",
+      "restaurants": 1259
+    },
+    {
+      "name": "Drinks Only",
+      "restaurants": 5
+    },
+    {
+      "name": "European",
+      "restaurants": 108
+    },
+    {
+      "name": "Fast Food",
+      "restaurants": 2122
+    },
+    {
+      "name": "Finger Food",
+      "restaurants": 179
+    },
+    {
+      "name": "French",
+      "restaurants": 19
+    },
+    {
+      "name": "German",
+      "restaurants": 2
+    },
+    {
+      "name": "Goan",
+      "restaurants": 13
+    },
+    {
+      "name": "Greek",
+      "restaurants": 4
+    },
+    {
+      "name": "Grill",
+      "restaurants": 4
+    },
+    {
+      "name": "Gujarati",
+      "restaurants": 23
+    },
+    {
+      "name": "Healthy Food",
+      "restaurants": 194
+    },
+    {
+      "name": "Hot dogs",
+      "restaurants": 2
+    },
+    {
+      "name": "Hyderabadi",
+      "restaurants": 94
+    },
+    {
+      "name": "Ice Cream",
+      "restaurants": 471
+    },
+    {
+      "name": "Indian",
+      "restaurants": 1
+    },
+    {
+      "name": "Indonesian",
+      "restaurants": 13
+    },
+    {
+      "name": "Iranian",
+      "restaurants": 4
+    },
+    {
+      "name": "Italian",
+      "restaurants": 556
+    },
+    {
+      "name": "Japanese",
+      "restaurants": 46
+    },
+    {
+      "name": "Jewish",
+      "restaurants": 1
+    },
+    {
+      "name": "Juices",
+      "restaurants": 303
+    },
+    {
+      "name": "Kashmiri",
+      "restaurants": 16
+    },
+    {
+      "name": "Kebab",
+      "restaurants": 244
+    },
+    {
+      "name": "Kerala",
+      "restaurants": 315
+    },
+    {
+      "name": "Konkan",
+      "restaurants": 10
+    },
+    {
+      "name": "Korean",
+      "restaurants": 23
+    },
+    {
+      "name": "Lebanese",
+      "restaurants": 30
+    },
+    {
+      "name": "Lucknowi",
+      "restaurants": 11
+    },
+    {
+      "name": "Maharashtrian",
+      "restaurants": 36
+    },
+    {
+      "name": "Malaysian",
+      "restaurants": 17
+    },
+    {
+      "name": "Malwani",
+      "restaurants": 1
+    },
+    {
+      "name": "Mangalorean",
+      "restaurants": 126
+    },
+    {
+      "name": "Mediterranean",
+      "restaurants": 89
+    },
+    {
+      "name": "Mexican",
+      "restaurants": 109
+    },
+    {
+      "name": "Middle Eastern",
+      "restaurants": 27
+    },
+    {
+      "name": "Mithai",
+      "restaurants": 271
+    },
+    {
+      "name": "Modern Indian",
+      "restaurants": 23
+    },
+    {
+      "name": "Momos",
+      "restaurants": 262
+    },
+    {
+      "name": "Mongolian",
+      "restaurants": 1
+    },
+    {
+      "name": "Mughlai",
+      "restaurants": 382
+    },
+    {
+      "name": "Naga",
+      "restaurants": 3
+    },
+    {
+      "name": "Nepalese",
+      "restaurants": 9
+    },
+    {
+      "name": "North Eastern",
+      "restaurants": 10
+    },
+    {
+      "name": "North Indian",
+      "restaurants": 5027
+    },
+    {
+      "name": "Oriya",
+      "restaurants": 33
+    },
+    {
+      "name": "Paan",
+      "restaurants": 2
+    },
+    {
+      "name": "Pan Asian",
+      "restaurants": 2
+    },
+    {
+      "name": "Parsi",
+      "restaurants": 3
+    },
+    {
+      "name": "Pizza",
+      "restaurants": 436
+    },
+    {
+      "name": "Portuguese",
+      "restaurants": 2
+    },
+    {
+      "name": "Rajasthani",
+      "restaurants": 39
+    },
+    {
+      "name": "Raw Meats",
+      "restaurants": 1
+    },
+    {
+      "name": "Roast Chicken",
+      "restaurants": 10
+    },
+    {
+      "name": "Rolls",
+      "restaurants": 386
+    },
+    {
+      "name": "Russian",
+      "restaurants": 1
+    },
+    {
+      "name": "Salad",
+      "restaurants": 192
+    },
+    {
+      "name": "Sandwich",
+      "restaurants": 214
+    },
+    {
+      "name": "Seafood",
+      "restaurants": 385
+    },
+    {
+      "name": "Sindhi",
+      "restaurants": 1
+    },
+    {
+      "name": "Singaporean",
+      "restaurants": 7
+    },
+    {
+      "name": "South American",
+      "restaurants": 2
+    },
+    {
+      "name": "South Indian",
+      "restaurants": 2376
+    },
+    {
+      "name": "Spanish",
+      "restaurants": 8
+    },
+    {
+      "name": "Sri Lankan",
+      "restaurants": 2
+    },
+    {
+      "name": "Steak",
+      "restaurants": 76
+    },
+    {
+      "name": "Street Food",
+      "restaurants": 740
+    },
+    {
+      "name": "Sushi",
+      "restaurants": 8
+    },
+    {
+      "name": "Tamil",
+      "restaurants": 3
+    },
+    {
+      "name": "Tea",
+      "restaurants": 88
+    },
+    {
+      "name": "Tex-Mex",
+      "restaurants": 9
+    },
+    {
+      "name": "Thai",
+      "restaurants": 196
+    },
+    {
+      "name": "Tibetan",
+      "restaurants": 65
+    },
+    {
+      "name": "Turkish",
+      "restaurants": 18
+    },
+    {
+      "name": "Vegan",
+      "restaurants": 1
+    },
+    {
+      "name": "Vietnamese",
+      "restaurants": 31
+    },
+    {
+      "name": "Wraps",
+      "restaurants": 8
+    }
+  ],
+  "areas": [
+    "Banashankari",
+    "Bannerghatta Road",
+    "Basavanagudi",
+    "Bellandur",
+    "Brigade Road",
+    "Brookefield",
+    "BTM",
+    "Church Street",
+    "Electronic City",
+    "Frazer Town",
+    "HSR",
+    "Indiranagar",
+    "Jayanagar",
+    "JP Nagar",
+    "Kalyan Nagar",
+    "Kammanahalli",
+    "Koramangala 4th Block",
+    "Koramangala 5th Block",
+    "Koramangala 6th Block",
+    "Koramangala 7th Block",
+    "Lavelle Road",
+    "Malleshwaram",
+    "Marathahalli",
+    "MG Road",
+    "New BEL Road",
+    "Old Airport Road",
+    "Rajajinagar",
+    "Residency Road",
+    "Sarjapur Road",
+    "Whitefield"
+  ]
+}

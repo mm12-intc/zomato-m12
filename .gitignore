@@ -11,11 +11,11 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# Data: raw downloads and the generated table are rebuilt by the ingestion step
+# Data: raw downloads are rebuilt by the ingestion step. The built files in
+# data/processed/ are committed, because the Vercel deployment needs them
+# (Documents/deployment.md §3.5). Rebuild, test and commit them together.
 data/raw/*
 !data/raw/.gitkeep
-data/processed/*.parquet
-data/processed/lookups.json
 data/processed/*.tmp
 
 # Editors and OS
