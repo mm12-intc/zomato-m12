@@ -105,6 +105,18 @@ def test_outside_candidates_and_wrong_count():
     assert checks["pick_count"] is False
 
 
+def test_explanation_about_another_restaurant_fails():
+    scenario, retrieval, r = setup()
+    swapped = rec(r["Fast Pasta"], explanation="Slow Pasta is rated 4.2. Its lasagne is loved.")
+    checks = by_check(run_checks(scenario, retrieval, result_with([swapped])))
+    assert checks["explanation_matches_pick"] is False
+
+    # A pick the recommender already dropped for this still counts against the model.
+    dropped = result_with([rec(r["Fast Pasta"])], mismatched_ids=["abc"])
+    checks = by_check(run_checks(scenario, retrieval, dropped))
+    assert checks["explanation_matches_pick"] is False
+
+
 def test_explanation_quality_checks():
     scenario, retrieval, r = setup()
     vague = rec(r["Fast Pasta"], explanation="A nice place.")

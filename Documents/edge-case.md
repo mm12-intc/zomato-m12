@@ -220,6 +220,7 @@ This document lists the edge cases for every phase in [implementation-plan.md](i
 | E3.14 | More picks than `top_n` | Keep the first `top_n` | U | P1 |
 | E3.15 | Fewer picks than `top_n` while more candidates exist | Top up from the pre-score, labelled "Also worth considering" | U | P1 |
 | E3.16 | Empty `picks` list | Treat as a failure; use the deterministic fallback | U | P1 |
+| E3.35 | A valid ID carries another candidate's explanation (seen live: Onesta's card with Django's text) | If the text names another shortlisted restaurant and never its own, drop the pick (logged as `mismatched_ids`) and top up. Drop the summary if it names a restaurant that isn't shown. Eval check `explanation_matches_pick` | U / E | P1 |
 | E3.17 | Empty or whitespace-only explanation | Use the templated explanation for that card | U | P2 |
 | E3.18 | Explanation states a fact that contradicts the data (wrong rating or price) | Cards show dataset facts, so the numbers on screen are right, but the text could mislead. Optional check: pull numbers out of the explanation and compare them with the record; log mismatches. Covered by the Phase 5 eval | E | P2 |
 | E3.19 | Empty summary | Hide the summary section | U | P2 |

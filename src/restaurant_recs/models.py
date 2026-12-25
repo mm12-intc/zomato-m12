@@ -133,6 +133,10 @@ class RecommendationResult(BaseModel):
     prompt_version: str
     fallback_reason: FallbackReason | None = None
     dropped_ids: list[str] = Field(default_factory=list)
+    mismatched_ids: list[str] = Field(
+        default_factory=list,
+        description="Picks dropped because their text was about another candidate",
+    )
     usage: LLMUsage | None = None
     latency_ms: int
     cached: bool = Field(False, description="Reused from the response cache")

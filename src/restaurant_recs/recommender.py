@@ -1,8 +1,9 @@
 """Recommendation orchestration (architecture §5.7, §5.8).
 
 retrieve -> (nothing found: stop, no LLM) -> build prompt -> LLM ranks -> validate ids
--> join facts from the dataset -> top up if short. If the LLM fails, the top
-candidates by pre-score are shown with explanations built from the data.
+-> drop picks whose text is about another candidate -> join facts from the dataset ->
+top up if short. If the LLM fails, the top candidates by pre-score are shown with
+explanations built from the data.
 
 Repeat questions are answered from an in-memory cache (cache.py), and every request
 writes one JSON log line (`recommendation {...}`) for monitoring (architecture §10).
@@ -14,8 +15,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from functools import lru_cache
 from typing import Protocol
 
@@ -99,6 +101,56 @@ def validate_picks(
     return kept, dropped
 
 
+_QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'"})
+
+
+def _normalise(text: str) -> str:
+    return " ".join(text.translate(_QUOTES).split())
+
+
+def named_restaurants(text: str, names: Iterable[str]) -> set[str]:
+    """The names from `names` that `text` mentions, normalised.
+
+    Whole words and case-sensitive (names are proper nouns, so "a quiet cafe" doesn't
+    match a place called "Cafe"). A name found only inside a longer one ("Toit" in
+    "Toit Brewpub") doesn't count.
+    """
+    text = _normalise(text)
+    spans = []
+    for name in {_normalise(n) for n in names if n.strip()}:
+        pattern = rf"(?<!\w){re.escape(name)}(?!\w)"
+        spans += [(m.start(), m.end(), name) for m in re.finditer(pattern, text)]
+    return {
+        name
+        for start, end, name in spans
+        if not any(s <= start and end <= e and e - s > end - start for s, e, _ in spans)
+    }
+
+
+def is_about_another(text: str, own_name: str, candidate_names: Iterable[str]) -> bool:
+    """True when `text` names another candidate but never this restaurant: the model
+    joined one restaurant's id to another's explanation (seen live: Onesta's card
+    carried Django's text). Text that names no candidate at all is accepted."""
+    found = named_restaurants(text, [*candidate_names, own_name])
+    return bool(found) and _normalise(own_name) not in found
+
+
+def check_explanations(
+    kept: Sequence[tuple[str, RankedPick]],
+    by_id: dict[str, Restaurant],
+    candidate_names: Sequence[str],
+) -> tuple[list[tuple[str, RankedPick]], list[str]]:
+    """Split validated picks into (usable, ids whose text is about another candidate)."""
+    usable, mismatched = [], []
+    for restaurant_id, pick in kept:
+        text = f"{pick.explanation}\n{pick.caveats or ''}"
+        if is_about_another(text, by_id[restaurant_id].name, candidate_names):
+            mismatched.append(restaurant_id)
+        else:
+            usable.append((restaurant_id, pick))
+    return usable, mismatched
+
+
 def _clean(text: str | None) -> str | None:
     text = (text or "").strip()
     return text or None
@@ -163,6 +215,8 @@ class Recommender:
             retrieval.preferences, retrieval.candidates, retrieval.relaxations, self.settings
         )
         top_n = message.top_n
+        by_id = {r.restaurant_id: r for r in restaurants}
+        candidate_names = [by_id[i].name for i in message.candidate_ids]
 
         try:
             response = self.ranker.rank(self.system_prompt, message)
@@ -171,6 +225,13 @@ class Recommender:
             )
             if dropped:
                 log.warning("Dropped %d unknown restaurant ids: %s", len(dropped), dropped)
+            kept, mismatched = check_explanations(kept, by_id, candidate_names)
+            if mismatched:
+                log.warning(
+                    "Dropped %d picks whose text is about another restaurant: %s",
+                    len(mismatched),
+                    mismatched,
+                )
             if not kept:  # E3.16
                 raise LLMUnavailable("invalid_output", "No usable picks", response.request_id)
         except LLMUnavailable as exc:
@@ -190,7 +251,6 @@ class Recommender:
             self._log(result, prefs, request_id=exc.request_id)
             return result
 
-        by_id = {r.restaurant_id: r for r in restaurants}
         recommendations = [
             Recommendation(
                 rank=i,
@@ -215,11 +275,19 @@ class Recommender:
                     )
                 )
 
+        summary = _clean(response.recommendation.summary)  # E3.19
+        shown = {_normalise(r.restaurant.name) for r in recommendations}
+        if summary and (off_page := named_restaurants(summary, candidate_names) - shown):
+            # A summary praising a place that isn't on the page would mislead.
+            log.warning("Dropped the summary: it names restaurants not shown: %s", off_page)
+            summary = None
+
         result = RecommendationResult(
             recommendations=recommendations,
-            summary=_clean(response.recommendation.summary),  # E3.19
+            summary=summary,
             model=response.model,
             dropped_ids=dropped,
+            mismatched_ids=mismatched,
             usage=response.usage,
             candidates_sent=len(message.candidate_ids),
             latency_ms=elapsed(),
@@ -263,6 +331,7 @@ class Recommender:
             "effort": self.settings.llm_reasoning_effort,
             "fallback_reason": result.fallback_reason,
             "dropped_ids": result.dropped_ids,
+            "mismatched_ids": result.mismatched_ids,
             "tokens_in": usage.prompt_tokens if usage else None,
             "tokens_out": usage.completion_tokens if usage else None,
             "reasoning_tokens": usage.reasoning_tokens if usage else None,

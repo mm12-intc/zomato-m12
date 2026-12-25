@@ -6,7 +6,13 @@ from factories import make_row, retriever, settings
 from restaurant_recs.llm import LLMResponse, LLMUnavailable
 from restaurant_recs.models import LLMRecommendation, LLMUsage, RankedPick, UserPreferences
 from restaurant_recs.prompting import PromptNotFoundError
-from restaurant_recs.recommender import Recommender, describe, validate_picks
+from restaurant_recs.recommender import (
+    Recommender,
+    describe,
+    is_about_another,
+    named_restaurants,
+    validate_picks,
+)
 from restaurant_recs.repository import to_restaurant
 
 # Five Indiranagar places with clear pre-score order: A best ... E worst.
@@ -181,3 +187,93 @@ def test_validate_picks_directly():
 )
 def test_describe(row, expected):
     assert describe(to_restaurant(row)) == expected
+
+
+# ---------------------------------------------------------------------- mismatched text
+
+# The live case (Indiranagar, Italian): Onesta's id came back with Django's explanation.
+NAMED = [
+    make_row(name, cuisines=["Italian"], rating=rating, votes=500)
+    for name, rating in [
+        ("Toit", 4.7),
+        ("Onesta", 4.6),
+        ("Chianti", 4.5),
+        ("Django", 4.4),
+        ("The Pizza Bakery", 4.3),
+    ]
+]
+NAMED_ID = {row["name"]: row["restaurant_id"] for row in NAMED}
+CANDIDATE_NAMES = [row["name"] for row in NAMED]
+
+
+def named_pick(name, explanation, caveats=None):
+    return RankedPick(restaurant_id=NAMED_ID[name], explanation=explanation, caveats=caveats)
+
+
+def test_pick_whose_text_is_about_another_restaurant_is_dropped():
+    ranker = FakeRanker(
+        [
+            named_pick("Onesta", "Django offers quick Italian bites at ₹800 for two."),
+            named_pick("Toit", "Toit is rated 4.7 and busy at weekends."),
+            named_pick("Chianti", "Chianti serves classic pasta."),
+        ],
+        summary="Django is quickest, then Toit and Chianti.",
+    )
+    result = run(ranker, rows=NAMED)
+    assert result.mismatched_ids == [NAMED_ID["Onesta"]]
+    # Onesta comes back only as the top-up, with text built from its own data.
+    assert names(result) == ["Toit", "Chianti", "Onesta"]
+    assert sources(result) == ["llm", "llm", "fallback"]
+    assert "Django" not in result.recommendations[2].explanation
+    assert result.summary is None  # it praised Django, which isn't shown
+    assert not result.used_fallback
+
+
+def test_text_naming_its_own_restaurant_is_kept():
+    ranker = FakeRanker(
+        [
+            named_pick("Toit", "Unlike Chianti, Toit takes big groups."),  # comparison
+            named_pick("Chianti", "Rated 4.5 for its pasta."),  # names nobody
+            named_pick("Onesta", "Good pizza.", caveats="Onesta is often full."),
+        ],
+        summary="Toit, Chianti and Onesta all fit.",
+    )
+    result = run(ranker, rows=NAMED)
+    assert names(result) == ["Toit", "Chianti", "Onesta"]
+    assert sources(result) == ["llm"] * 3
+    assert result.mismatched_ids == []
+    assert result.summary == "Toit, Chianti and Onesta all fit."
+
+
+def test_all_picks_about_other_restaurants_falls_back():
+    ranker = FakeRanker(
+        [named_pick("Onesta", "Django is quick."), named_pick("Toit", "Chianti is calm.")]
+    )
+    result = run(ranker, rows=NAMED)
+    assert result.fallback_reason == "invalid_output"
+    assert sources(result) == ["fallback"] * 3
+
+
+@pytest.mark.parametrize(
+    ("text", "own", "about_another"),
+    [
+        ("Django offers quick bites.", "Onesta", True),
+        ("Onesta beats Django on price.", "Onesta", False),
+        ("Rated 4.6 with good pizza.", "Onesta", False),  # names no candidate
+        ("a quiet cafe for work", "Onesta", False),  # case-sensitive: not "Cafe"
+        ("Toit Brewpub has craft beer.", "Toit", True),  # longer name wins
+        ("Toit has craft beer.", "Toit Brewpub", True),  # names the other candidate, Toit
+        ("Domino\u2019s  delivers fast.", "Domino's", False),  # curly quote, spacing
+        ("The Pizza Bakery is cosy.", "Chianti", True),
+    ],
+)
+def test_is_about_another(text, own, about_another):
+    names = [*CANDIDATE_NAMES, "Cafe", "Toit Brewpub", "Domino's"]
+    assert is_about_another(text, own, names) is about_another
+
+
+def test_named_restaurants():
+    found = named_restaurants(
+        "Toit Brewpub and Chianti, not Toitville.", ["Toit", "Toit Brewpub", "Chianti"]
+    )
+    assert found == {"Toit Brewpub", "Chianti"}

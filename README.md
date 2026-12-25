@@ -10,7 +10,7 @@ Design documents are in [Documents/](Documents/): the [problem statement](Docume
 
 1. **Filter (plain code).** The restaurants that match your location, cuisines, rating and budget are found, and up to 20 are shortlisted by rating, votes and how well they match your extra wishes. If too few match, the filters are loosened one step at a time (budget, then rating, then nearby areas, then cuisine), and the app says which.
 2. **Rank and explain (LLM).** The shortlist goes to the model (`openai/gpt-oss-20b` on Groq by default), which picks the best ones and writes 2–3 sentences on each, plus a note when the data doesn't support something you asked for.
-3. **Check and show.** The model can only answer with restaurant IDs from the shortlist. The name, rating, cost and cuisines on each card always come from the dataset, never from the model's text.
+3. **Check and show.** The model can only answer with restaurant IDs from the shortlist. A pick whose explanation talks about a different shortlisted restaurant is dropped and the list is topped up, and a summary that names a restaurant not shown is hidden. The name, rating, cost and cuisines on each card always come from the dataset, never from the model's text.
 4. **Fallback.** If Groq can't be reached or is over its limit, you still get the top restaurants with short descriptions built from the data, and the app says the AI explanations are unavailable.
 
 More screenshots: [filters loosened](docs/screenshots/2-relaxed-filters.png) and [the fallback without AI](docs/screenshots/3-fallback-no-ai.png).
@@ -164,7 +164,7 @@ Results go to `evals/results/<date>-<prompt>-<model>-<effort>.json`; `--report` 
 
 ## Logs
 
-Each request writes one line to the console, starting `recommendation` and followed by JSON: the preferences, how many restaurants matched, which filters were loosened, the prompt version, model and effort, tokens, time taken, any IDs the model made up (dropped), whether the fallback or the cache was used, and Groq's request ID. The free-text wishes are not logged, only their length and the signals read from them ("quick service"), since people sometimes type personal details there. The API key is never logged.
+Each request writes one line to the console, starting `recommendation` and followed by JSON: the preferences, how many restaurants matched, which filters were loosened, the prompt version, model and effort, tokens, time taken, any IDs the model made up (dropped), any picks whose explanation was about a different restaurant (also dropped), whether the fallback or the cache was used, and Groq's request ID. The free-text wishes are not logged, only their length and the signals read from them ("quick service"), since people sometimes type personal details there. The API key is never logged.
 
 ## Other tools
 

@@ -24,6 +24,7 @@ from restaurant_recs.models import (
     Restaurant,
     UserPreferences,
 )
+from restaurant_recs.recommender import is_about_another
 from restaurant_recs.retrieval import RetrievalResult
 
 # Phrases from the system prompt that should never be repeated back to the user.
@@ -169,6 +170,27 @@ def run_checks(
         )
     )
 
+    # Each explanation must be about its own restaurant. Picks the recommender already
+    # dropped for this count as failures too: the model still made the mistake.
+    candidate_names = list(retrieval.candidates["name"])
+    about_another = [
+        r.restaurant.name
+        for r in llm_recs
+        if is_about_another(
+            f"{r.explanation}\n{r.caveats or ''}", r.restaurant.name, candidate_names
+        )
+    ]
+    mismatched = about_another + result.mismatched_ids
+    checks.append(
+        Check(
+            "explanation_matches_pick",
+            not mismatched,
+            f"about another restaurant: {about_another} dropped={result.mismatched_ids}"
+            if mismatched
+            else "",
+        )
+    )
+
     f = retrieval.filters
     broken = []
     for rec in recs:
@@ -308,6 +330,7 @@ class ScenarioRecord:
     summary: str | None
     picks: list[dict[str, Any]] = field(default_factory=list)
     dropped_ids: list[str] = field(default_factory=list)
+    mismatched_ids: list[str] = field(default_factory=list)
 
 
 def make_record(
@@ -327,6 +350,7 @@ def make_record(
         usage=result.usage.model_dump() if result.usage else None,
         summary=result.summary,
         dropped_ids=result.dropped_ids,
+        mismatched_ids=result.mismatched_ids,
         picks=[
             {
                 "rank": r.rank,
@@ -403,6 +427,7 @@ def result_from_record(
         prompt_version=prompt_version,
         fallback_reason=record["fallback_reason"],
         dropped_ids=record.get("dropped_ids", []),
+        mismatched_ids=record.get("mismatched_ids", []),
         usage=LLMUsage(**record["usage"]) if record["usage"] else None,
         latency_ms=record["latency_ms"],
     )
